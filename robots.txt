@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.alteraestudio.es/sitemap.xml
+Sitemap: https://alteraestudio.es/sitemap.xml
