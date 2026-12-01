@@ -64,7 +64,7 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
   img{max-width:100%;display:block}
   a{color:var(--accent-ink)}
   button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
@@ -112,13 +112,21 @@
   .head-nav .cta:hover{background:var(--accent);color:#fff}
   section[id]{scroll-margin-top:196px}
   @media (max-width:760px){
-    .brand-logo{height:60px}
-    .head-contact{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.25rem 1.1rem}
-    .head-contact .hc{font-size:.9rem}
-    .head-contact .hc.tel{font-size:1rem}
-    .head-nav a{font-size:.92rem;padding:.5rem .55rem}
-    .head-nav .cta{margin-left:0}
-    section[id]{scroll-margin-top:264px}
+    /* Cabecera compacta en móvil: logo más bajo, contacto en columna breve
+       a la derecha y navegación ajustada, para que la cabecera fija no
+       se coma la pantalla ni tape el contenido al saltar por anclas. */
+    .head-top{padding:.55rem 0 .5rem;gap:.35rem .9rem}
+    .brand{min-height:0}
+    .brand-logo{height:46px}
+    .head-contact{gap:.18rem}
+    .head-contact .hc{font-size:.83rem;gap:.4rem;line-height:1.25}
+    .head-contact .hc svg{width:14px;height:14px}
+    .head-contact .hc.tel{font-size:.98rem}
+    .head-contact .hc.loc{font-size:.8rem}
+    .head-nav{gap:.1rem;padding:.3rem 0 .4rem}
+    .head-nav a{font-size:.88rem;padding:.45rem .5rem}
+    .head-nav .cta{margin-left:auto}
+    section[id]{scroll-margin-top:186px}
   }
 
   .hero{padding:2.6rem 0 2.2rem}
@@ -223,7 +231,8 @@
   .incl-box strong{display:block;margin-bottom:.35rem}
   .incl-box ul{margin:0;padding-left:1.1rem;font-size:.94rem}
   .scale{list-style:none;margin:.6rem 0 0;padding:0}
-  .scale li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px dashed #E3D9C8;font-size:.95rem}
+  .scale li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.15rem 1rem;padding:.5rem 0;border-bottom:1px dashed #E3D9C8;font-size:.95rem}
+  .scale li span{min-width:0}
   .scale li:last-child{border-bottom:0}
   .scale b{white-space:nowrap}
   .case-photos{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-content:start}
@@ -277,7 +286,7 @@
 
   .contact{background:var(--bg-soft);border-radius:20px;padding:2.2rem;display:grid;grid-template-columns:1.2fr 1fr;gap:2rem}
   @media (max-width:760px){ .contact{grid-template-columns:1fr;padding:1.5rem} }
-  .contact a.big{font-family:var(--font-display);font-size:clamp(1.4rem,3.5vw,1.9rem);color:var(--ink);text-decoration:none;display:block;margin-bottom:.4rem}
+  .contact a.big{font-family:var(--font-display);font-size:clamp(1.4rem,3.5vw,1.9rem);color:var(--ink);text-decoration:none;display:block;margin-bottom:.4rem;overflow-wrap:anywhere}
   .contact a.big:hover{color:var(--accent-ink);text-decoration:underline}
   footer{padding:2.2rem 0 3rem;border-top:1px solid var(--line);margin-top:3rem}
   footer .row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
@@ -288,12 +297,28 @@
   .foot-contact{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;align-content:start}
   .foot-contact li{display:flex;gap:.7rem;flex-wrap:wrap;align-items:baseline}
   .foot-contact .k{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:5.4rem}
-  .foot-contact a{text-decoration:none;font-weight:500}
+  .foot-contact a{text-decoration:none;font-weight:500;overflow-wrap:anywhere}
   .foot-contact a:hover{text-decoration:underline}
   .foot-bottom{border-top:1px solid var(--line);padding-top:1.2rem}
   .wa-float{position:fixed;right:1.1rem;bottom:calc(1.1rem + env(safe-area-inset-bottom));z-index:80;width:54px;height:54px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(29,26,23,.28);text-decoration:none}
   .wa-float svg{width:29px;height:29px;fill:#fff}
   .wa-float:hover{background:#1EBE5B}
+
+  /* Ajustes finos de teléfono: título en dos líneas como mucho, márgenes
+     laterales aprovechados y botón de WhatsApp sin tapar el final de página. */
+  @media (max-width:640px){
+    h1{font-size:clamp(1.62rem,6.9vw,1.85rem);line-height:1.18}
+    .h1b{display:block}
+    .wrap{padding:0 16px}
+    section{padding:2.2rem 0}
+    .hero{padding:1.7rem 0 1.5rem}
+    .estima{padding:1.35rem 1.05rem}
+    .family{padding:1.35rem 1.1rem}
+    .contact{padding:1.4rem 1.1rem}
+    .wa-float{width:50px;height:50px;right:.85rem;bottom:calc(.85rem + env(safe-area-inset-bottom))}
+    .wa-float svg{width:26px;height:26px}
+    footer{padding-bottom:5.5rem}
+  }
 </style>
 </head>
 <body>
@@ -327,7 +352,7 @@
     <div class="hero-grid">
       <div>
         <p class="over">Reformas y diseño · Madrid</p>
-        <h1>Reformas integrales en Madrid, del diseño a la entrega</h1>
+        <h1>Reformas integrales en Madrid, <span class="h1b">del diseño a la entrega</span></h1>
         <p class="lede" style="margin-top:1rem"><strong>¿Qué hacemos?</strong> Reformas integrales, del diseño a la entrega, con precio cerrado y dirección de obra propia. <strong>¿Dónde?</strong> En el área metropolitana de Madrid, especialistas en la zona norte. Antes de la primera visita, ya puedes solicitar el presupuesto preliminar de tu reforma con <strong>VALORA <span class="by-altera">by Altera Estudio</span></strong>: un PDF detallado por partidas que recibes por email.</p>
         <div class="hero-actions">
           <a class="btn primary" href="#estima">Calcular mi presupuesto preliminar</a>
