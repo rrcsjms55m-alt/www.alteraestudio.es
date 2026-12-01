@@ -339,14 +339,25 @@
   .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
   @media (max-width:860px){ .trust{grid-template-columns:1fr} }
   .trust article{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem}
-  .reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-  @media (max-width:860px){ .reviews{grid-template-columns:1fr} }
-  .review-slot{border:1.5px dashed var(--line-strong);border-radius:var(--radius);padding:1.2rem;display:flex;flex-direction:column;gap:.55rem;color:var(--muted);background:var(--surface);font-size:.94rem}
-  .review-slot .tag{align-self:flex-start;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:.2rem .65rem}
-  .review-slot .stars{color:var(--accent);letter-spacing:.25em;font-size:1.05rem}
-  .review-slot .slot-line{border-bottom:1px dotted var(--line-strong);padding-bottom:.45rem}
-  .review-slot .slot-line:last-child{border-bottom:0;padding-bottom:0}
-  .review-slot .slot-line b{color:var(--ink-2);font-weight:600}
+  .review-form{max-width:640px;margin-top:1.4rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem}
+  .rv-field{margin-bottom:1.15rem}
+  .rv-field label,.rv-field legend{display:block;font-weight:600;font-size:.95rem;margin-bottom:.45rem}
+  .rv-field input[type="text"],.rv-field textarea{width:100%;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;color:var(--ink);font:inherit;padding:.65rem .8rem}
+  .rv-field textarea{resize:vertical;min-height:96px}
+  fieldset.rv-field{border:0;padding:0;margin:0 0 1.15rem}
+  .stars-input{display:inline-flex;flex-direction:row-reverse;gap:.1rem}
+  .stars-input input{position:absolute;opacity:0;width:1px;height:1px}
+  .stars-input label{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;font-size:1.8rem;line-height:1;color:var(--line-strong);cursor:pointer}
+  .stars-input input:checked ~ label{color:var(--accent)}
+  .stars-input label:hover,.stars-input label:hover ~ label{color:var(--accent)}
+  .stars-input input:focus-visible + label{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+  .rv-check{display:flex;gap:.6rem;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:.75rem .9rem;cursor:pointer}
+  .rv-check input{width:22px;height:22px;margin-top:.15rem;accent-color:var(--accent);flex:none}
+  .rv-check span{font-size:.93rem;line-height:1.45}
+  .rv-msg{display:none;margin-top:1rem;border-radius:10px;padding:.9rem 1rem;font-size:.95rem}
+  .rv-msg.show{display:block}
+  .rv-msg.ok{background:color-mix(in srgb, var(--ok) 12%, var(--surface));border:1px solid var(--ok);color:var(--ink)}
+  .rv-msg.err{background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink)}
   .faq details{border-bottom:1px solid var(--line)}
   .faq details:first-of-type{border-top:1px solid var(--line)}
   .faq summary{cursor:pointer;font-weight:600;padding:1rem .2rem;list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center}
@@ -390,7 +401,7 @@
        el mismo padding lateral (1.1rem), sumado al mismo gutter de .wrap
        (16px). Así el texto de cualquier bloque con fondo arranca siempre a
        la misma distancia del borde, en todas las secciones. */
-    .estima,.family,.contact,.case,.result,.trust article,.review-slot,.process-note,.incl-box,.notincl{padding-left:1.1rem;padding-right:1.1rem}
+    .estima,.family,.contact,.case,.result,.trust article,.review-form,.process-note,.incl-box,.notincl{padding-left:1.1rem;padding-right:1.1rem}
     .wa-float{width:50px;height:50px;right:.85rem;bottom:calc(.85rem + env(safe-area-inset-bottom))}
     .wa-float svg{width:26px;height:26px}
     footer{padding-bottom:5.5rem}
@@ -783,38 +794,38 @@
   <!-- RESEÑAS -->
   <section id="resenas" aria-labelledby="resenas-t" style="padding-top:1rem">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="over">Reseñas de clientes</p>
-        <h2 id="resenas-t">Lo que dicen nuestros clientes</h2>
-        <p style="margin-top:.8rem;color:var(--ink-2)">Altera Estudio nace en Madrid; aquí irán apareciendo las reseñas reales de Google de nuestros clientes.</p>
-        <p style="margin-top:.6rem"><strong>0 reseñas publicadas todavía.</strong> Aún no hay reseñas publicadas. Sé de los primeros en dejar la tuya después de tu reforma.</p>
-        <p style="color:var(--ink-2)">Las reseñas se muestran tal cual llegan de Google, sin editarlas: son la forma más directa de que otros clientes confíen en Altera.</p>
+      <div class="sec-head" style="margin-bottom:1.2rem">
+        <h2 id="resenas-t">¿Ya reformaste con nosotros?</h2>
+        <p style="margin-top:.8rem;color:var(--ink-2)">¿Reformaste tu vivienda con nosotros? Cuéntanos cómo fue.</p>
       </div>
-      <div class="reviews" aria-label="Ejemplos estructurales de cómo se verán las reseñas, aún sin reseñas reales">
-        <div class="review-slot">
-          <span class="tag">Ejemplo de cómo se verá · Pendiente</span>
-          <span class="stars" aria-hidden="true">☆☆☆☆☆</span>
-          <span class="slot-line"><b>Nombre del cliente:</b> pendiente de la primera reseña</span>
-          <span class="slot-line"><b>Fecha:</b> pendiente</span>
-          <span class="slot-line"><b>Texto de la reseña:</b> aquí aparecerá, tal cual, la reseña publicada en Google.</span>
-          <span class="slot-line"><b>Trabajo realizado:</b> por ejemplo, una reforma de vivienda</span>
-        </div>
-        <div class="review-slot">
-          <span class="tag">Ejemplo de cómo se verá · Pendiente</span>
-          <span class="stars" aria-hidden="true">☆☆☆☆☆</span>
-          <span class="slot-line"><b>Nombre del cliente:</b> pendiente de reseña</span>
-          <span class="slot-line"><b>Fecha:</b> pendiente</span>
-          <span class="slot-line"><b>Texto de la reseña:</b> aquí aparecerá, tal cual, la reseña publicada en Google.</span>
-          <span class="slot-line"><b>Trabajo realizado:</b> se indicará la obra reseñada</span>
-        </div>
-        <div class="review-slot">
-          <span class="tag">Ejemplo de cómo se verá · Pendiente</span>
-          <span class="stars" aria-hidden="true">☆☆☆☆☆</span>
-          <span class="slot-line"><b>Nombre del cliente:</b> pendiente de reseña</span>
-          <span class="slot-line"><b>Fecha:</b> pendiente</span>
-          <span class="slot-line"><b>Texto de la reseña:</b> aquí aparecerá, tal cual, la reseña publicada en Google.</span>
-          <span class="slot-line"><b>Trabajo realizado:</b> se indicará la obra reseñada</span>
-        </div>
+      <button class="btn primary" type="button" id="reviewToggle" aria-expanded="false" aria-controls="reviewBox">Escribe tu reseña</button>
+      <div id="reviewBox" hidden>
+        <form class="review-form" id="reviewForm">
+          <div class="rv-field">
+            <label for="reviewName">Tu nombre</label>
+            <input id="reviewName" name="nombre" type="text" autocomplete="name" required placeholder="Tu nombre" />
+          </div>
+          <fieldset class="rv-field">
+            <legend>Tu valoración</legend>
+            <div class="stars-input">
+              <input type="radio" id="star5" name="valoracion" value="5" aria-label="5 estrellas" /><label for="star5" title="5 estrellas" aria-hidden="true">★</label>
+              <input type="radio" id="star4" name="valoracion" value="4" aria-label="4 estrellas" /><label for="star4" title="4 estrellas" aria-hidden="true">★</label>
+              <input type="radio" id="star3" name="valoracion" value="3" aria-label="3 estrellas" /><label for="star3" title="3 estrellas" aria-hidden="true">★</label>
+              <input type="radio" id="star2" name="valoracion" value="2" aria-label="2 estrellas" /><label for="star2" title="2 estrellas" aria-hidden="true">★</label>
+              <input type="radio" id="star1" name="valoracion" value="1" aria-label="1 estrella" required /><label for="star1" title="1 estrella" aria-hidden="true">★</label>
+            </div>
+          </fieldset>
+          <div class="rv-field">
+            <label for="reviewText">Tu reseña</label>
+            <textarea id="reviewText" name="resena" rows="4" required placeholder="Cuéntanos cómo fue tu reforma: qué hicimos, cómo trabajamos y si nos recomendarías"></textarea>
+          </div>
+          <label class="rv-check"><input type="checkbox" id="reviewPriv" name="privacidad" required /><span><strong>Obligatoria:</strong> acepto el tratamiento de mis datos para gestionar y publicar mi reseña en esta página. Sin marcar esta casilla, la reseña no se puede enviar.</span></label>
+          <div style="margin-top:1rem">
+            <button class="btn primary" type="submit">Enviar mi reseña</button>
+          </div>
+          <div class="rv-msg" id="reviewMsg" role="status"></div>
+        </form>
+        <p style="margin-top:1rem"><a href="https://wa.me/34614718804" target="_blank" rel="noopener">o escríbenos por WhatsApp</a></p>
       </div>
     </div>
   </section>
@@ -1171,6 +1182,79 @@
   window.addEventListener("resize", onScroll);
   window.addEventListener("orientationchange", onScroll);
   update();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var toggle = document.getElementById("reviewToggle");
+  var box = document.getElementById("reviewBox");
+  var form = document.getElementById("reviewForm");
+  if(!toggle || !box || !form) return;
+  toggle.addEventListener("click", function(){
+    var open = box.hidden;
+    box.hidden = !open;
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if(open){
+      var first = document.getElementById("reviewName");
+      if(first) first.focus();
+    }
+  });
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var nombre = document.getElementById("reviewName").value.trim();
+    var texto = document.getElementById("reviewText").value.trim();
+    var star = form.querySelector('input[name="valoracion"]:checked');
+    var priv = document.getElementById("reviewPriv");
+    var msg = document.getElementById("reviewMsg");
+    var btn = form.querySelector('button[type="submit"]');
+    function showMsg(text, isErr){
+      msg.textContent = text;
+      msg.classList.toggle("err", !!isErr);
+      msg.classList.toggle("ok", !isErr);
+      msg.classList.add("show");
+    }
+    if(!priv.checked){
+      showMsg("Para poder enviar tu reseña, marca la casilla obligatoria de tratamiento de datos.", true);
+      priv.focus();
+      return;
+    }
+    if(!nombre || !texto || !star) return;
+    var valoracion = star.value;
+    if(btn){ btn.disabled = true; btn.textContent = "Enviando…"; }
+    var payload = {
+      _subject: "Nueva reseña desde la web — " + nombre + " (" + valoracion + " de 5)",
+      _template: "table",
+      _captcha: "false",
+      _honey: "",
+      nombre: nombre,
+      valoracion: valoracion + " de 5 estrellas",
+      resena: texto
+    };
+    // Mismo mecanismo que el formulario VALORA: POST a FormSubmit, que
+    // entrega la reseña en info@alteraestudio.es. El éxito solo se anuncia
+    // si el servicio confirma la entrega; si falla, se avisa y los datos
+    // escritos se conservan en el formulario.
+    var send = fetch("https://formsubmit.co/ajax/info@alteraestudio.es", {
+      method: "POST",
+      headers: {"Content-Type":"application/json","Accept":"application/json"},
+      body: JSON.stringify(payload)
+    }).then(function(res){
+      if(!res) return false;
+      return res.json().catch(function(){ return null; }).then(function(data){
+        return res.ok && (!data || data.success === "true" || data.success === true);
+      });
+    }).catch(function(){ return false; });
+    send.then(function(delivered){
+      if(btn){ btn.disabled = false; btn.textContent = "Enviar mi reseña"; }
+      if(delivered){
+        showMsg("✓ Gracias, " + nombre + ": hemos recibido tu reseña. La publicaremos en esta página tras revisarla.", false);
+        form.reset();
+      } else {
+        showMsg("No hemos podido confirmar el envío de tu reseña. Tus datos siguen escritos en el formulario: inténtalo de nuevo dentro de un momento o escríbenos por WhatsApp.", true);
+      }
+    });
+  });
 })();
 </script>
 </body>
