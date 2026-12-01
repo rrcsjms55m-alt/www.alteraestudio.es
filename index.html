@@ -81,12 +81,12 @@
   .fineprint{font-size:.76rem;line-height:1.55;color:var(--muted)}
   .lead .fineprint{color:var(--dark-muted)}
   header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb, var(--bg) 95%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-strong)}
-  .head-top{display:flex;align-items:center;justify-content:space-between;gap:.7rem 1.4rem;flex-wrap:wrap;padding:.7rem 0 .6rem}
+  .head-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1.1rem;flex-wrap:wrap;padding:.35rem 0}
   .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;min-height:56px}
   /* Logo oficial recortado en sus márgenes (la imagen ya no trae el aire
-     crema sobrante) y mostrado claramente más grande: la marca manda en
-     la cabecera sin tapar el contacto ni la navegación. */
-  .brand-logo{height:140px;width:auto;display:block}
+     crema sobrante), a 64 px: con la cabecera compacta, logo, navegación
+     y contacto comparten una sola fila en escritorio. */
+  .brand-logo{height:64px;width:auto;display:block}
   @media (prefers-color-scheme: dark){
     /* La cabecera se mantiene en el crema del logo también en modo oscuro,
        para que el logotipo oficial se integre sin recuadro. */
@@ -96,7 +96,6 @@
     header.site .head-contact .hc.loc{color:#6B6259}
     header.site .head-contact .hc svg{color:#AC5230}
     header.site .head-contact a.hc:hover{color:#8C3F1F}
-    header.site .head-nav{background:#EDE3D0;border-color:#CBBFA6}
     header.site .head-nav a{background:#FFFDF8;border-color:#CBBFA6;color:#44403C}
     header.site .head-nav a:hover{background:#F4E2D3;border-color:#AC5230;color:#1D1A17}
     header.site .head-nav a.is-active{background:#AC5230;border-color:#AC5230;color:#fff}
@@ -104,31 +103,31 @@
     header.site .head-nav .cta:hover{background:#AC5230;border-color:#AC5230;color:#fff}
     header.site .head-nav .cta.is-active{background:#AC5230;border-color:#AC5230;color:#fff}
   }
-  .head-contact{display:flex;flex-direction:column;align-items:flex-end;gap:.05rem}
-  .head-contact .hc{display:inline-flex;align-items:center;gap:.5rem;color:var(--ink-2);text-decoration:none;font-size:.98rem;line-height:1.3}
-  .head-contact .hc svg{flex:none;width:17px;height:17px;color:var(--accent)}
+  .head-contact{display:flex;flex-direction:column;align-items:flex-end;gap:.1rem;flex:none}
+  .head-contact .hc{display:inline-flex;align-items:center;gap:.5rem;color:var(--ink-2);text-decoration:none;font-size:.85rem;line-height:1.3}
+  .head-contact .hc svg{flex:none;width:16px;height:16px;color:var(--accent)}
   .head-contact a.hc:hover{color:var(--accent-ink);text-decoration:underline}
-  /* Zona de toque amplia en telefono y email: el relleno vertical hace
-     cada enlace facil de pulsar con el dedo en escritorio y en movil,
-     sin agrandar la cabecera (la columna queda bajo el alto del logo). */
-  .head-contact a.hc{padding-top:.5rem;padding-bottom:.5rem}
-  .head-contact .hc.tel{font-weight:700;font-size:1.12rem;color:var(--ink)}
-  .head-contact .hc.loc{font-size:.9rem;color:var(--muted)}
-  /* Barra de secciones sombreada: fondo propio, distinto de la cabecera,
-     y cada enlace como botón con borde y fondo, para que se note que se
-     puede tocar y que lleva a una sección. La sección en pantalla se
-     ilumina en terracota (.is-active, vía scrollspy en el script). */
-  .head-nav{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;background:#EDE3D0;border:1px solid var(--line-strong);border-radius:12px;padding:.45rem;margin-bottom:.65rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 3px rgba(29,26,23,.07)}
-  .head-nav a{color:var(--ink-2);text-decoration:none;font-size:.97rem;font-weight:600;line-height:1.25;padding:.55rem .8rem;border-radius:9px;display:inline-flex;align-items:center;gap:.45rem;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 1px 2px rgba(29,26,23,.06);transition:background-color .2s ease,border-color .2s ease,color .2s ease}
-  /* Escritorio (≥1024px): letra de barra a tamaño completo, en una fila. */
+  .head-contact .hc.tel{font-weight:700;font-size:.95rem;color:var(--ink)}
+  .head-contact .hc.loc{font-size:.8rem;color:var(--muted)}
+  /* Navegación dentro de la fila de la cabecera: el contenedor no lleva
+     fondo ni borde; cada enlace es un botón pequeño con borde y fondo,
+     para que se note que se puede tocar y que lleva a una sección. La
+     sección en pantalla se ilumina en terracota (.is-active, vía
+     scrollspy en el script). Una sola fila sin salto de línea: en
+     pantallas estrechas ocupa su propia fila dentro de .head-top y, si
+     los enlaces no caben, se desplaza en horizontal sin barra visible. */
+  .head-nav{display:flex;align-items:center;gap:.4rem;flex-wrap:nowrap;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;padding:.15rem 0}
+  .head-nav::-webkit-scrollbar{display:none}
+  .head-nav a{color:var(--ink-2);text-decoration:none;font-size:.84rem;font-weight:600;line-height:1.25;padding:.4rem .6rem;border-radius:9px;display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap;flex:none;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 1px 2px rgba(29,26,23,.06);transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+  /* Escritorio (≥1024px): una sola fila sin salto de línea — logo a la
+     izquierda, navegación en el centro y contacto a la derecha. El order
+     coloca la navegación en el centro aunque en el DOM va tras el
+     contacto (ese orden es el que da las dos filas en móvil). */
   @media (min-width:1024px){
-    .head-nav{gap:.45rem;padding:.5rem}
-    .head-nav a{font-size:1rem;padding:.6rem .9rem}
-  }
-  /* Tableta / escritorio estrecho (761–1023px): un punto menos de letra
-     para que las cinco secciones sigan cabiendo sin apretarse. */
-  @media (min-width:761px) and (max-width:1023px){
-    .head-nav a{font-size:.93rem;padding:.55rem .7rem}
+    .head-top{flex-wrap:nowrap}
+    .brand{flex:none}
+    .head-nav{order:2;flex:0 1 auto;margin-inline:auto;overflow-x:visible}
+    .head-contact{order:3}
   }
   .head-nav a::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line-strong);flex:none;transition:background-color .2s ease}
   .head-nav a:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
@@ -143,44 +142,36 @@
   .head-nav .cta.is-active{background:var(--accent);border-color:var(--accent);color:#fff}
   .head-nav .cta.is-active::before{background:#fff}
   @media (prefers-reduced-motion: reduce){ .head-nav a{transition:none} }
-  section[id]{scroll-margin-top:264px}
-  @media (max-width:760px){
-    /* Cabecera compacta en móvil: logo más bajo, contacto en columna breve
-       a la derecha y navegación ajustada, para que la cabecera fija no
-       se coma la pantalla ni tape el contenido al saltar por anclas. */
-    .head-top{padding:.55rem 0 .5rem;gap:.35rem .9rem}
-    .brand{min-height:0}
-    .brand-logo{height:84px}
-    .head-contact{gap:.18rem}
-    .head-contact .hc{font-size:.83rem;gap:.4rem;line-height:1.25}
-    .head-contact .hc svg{width:14px;height:14px}
-    .head-contact .hc.tel{font-size:.98rem}
-    .head-contact .hc.loc{font-size:.8rem}
-    .head-nav{gap:.3rem;padding:.35rem;margin-bottom:.5rem}
-    .head-nav a{font-size:.84rem;line-height:1.2;padding:.48rem .55rem;gap:.35rem}
-    .head-nav a::before{width:6px;height:6px}
-    .head-nav .cta{margin-left:auto}
-    section[id]{scroll-margin-top:292px}
+  section[id]{scroll-margin-top:92px}
+  /* Por debajo de 1024 px la navegación ocupa una segunda fila y la
+     cabecera mide unos 120 px: el margen de ancla de 140 px cubre
+     también la tableta (761–1023 px), no solo el móvil. */
+  @media (max-width:1023px){
+    section[id]{scroll-margin-top:140px}
   }
-  /* Teléfono (≤560px): la barra reconoce el ancho y pasa a una rejilla de
-     2 columnas con la letra más pequeña, para que las etiquetas largas
-     («Presupuesto · VALORA», «Preguntas frecuentes») quepan enteras en su
-     botón, sin cortarse ni descuadrar las filas. */
-  @media (max-width:560px){
-    /* Cabecera apilada: el logo, grande, en su propia fila y debajo el
-       contacto en una fila horizontal (telefono, email y zona), para que
-       la marca y los datos no se disputen el ancho de la pantalla. */
-    .head-top{flex-direction:column;align-items:flex-start;gap:.5rem}
-    .head-contact{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.1rem .95rem}
-    .head-nav{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
-    .head-nav a{font-size:.82rem;justify-content:center;text-align:center;padding:.52rem .35rem}
-    .head-nav .cta{margin-left:0}
-    section[id]{scroll-margin-top:304px}
+  @media (max-width:760px){
+    /* Cabecera compacta en móvil, en dos filas como mucho: logo (48 px) y
+       contacto en columna breve comparten la primera; la navegación va
+       en una sola fila debajo, con desplazamiento horizontal si los
+       cinco enlaces no caben. Altura total en torno a 105 px, para que
+       la cabecera fija no se coma la pantalla ni tape el contenido al
+       saltar por anclas. */
+    .head-top{padding:.4rem 0 .45rem;gap:.35rem .8rem}
+    .brand{min-height:0}
+    .brand-logo{height:48px}
+    .head-contact{gap:.05rem}
+    .head-contact .hc{font-size:.8rem;gap:.4rem;line-height:1.25}
+    .head-contact .hc svg{width:14px;height:14px}
+    .head-contact .hc.tel{font-size:.92rem}
+    .head-contact .hc.loc{font-size:.78rem}
+    .head-nav{gap:.3rem;padding:.1rem 0 0}
+    .head-nav a{font-size:.8rem;line-height:1.2;padding:.38rem .5rem;gap:.35rem}
+    .head-nav a::before{width:6px;height:6px}
   }
   /* Teléfono pequeño (≤380px): un punto menos aún y botones más compactos. */
   @media (max-width:380px){
-    .head-nav{gap:.3rem;padding:.3rem}
-    .head-nav a{font-size:.77rem;letter-spacing:-.01em;padding:.48rem .25rem;gap:.3rem}
+    .head-nav{gap:.28rem}
+    .head-nav a{font-size:.76rem;letter-spacing:-.01em;padding:.36rem .42rem;gap:.3rem}
     .head-nav a::before{width:5px;height:5px}
   }
 
@@ -419,14 +410,14 @@
         <a class="hc" href="mailto:info@alteraestudio.es"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>info@alteraestudio.es</a>
         <span class="hc loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Madrid · 28050</span>
       </div>
+      <nav class="head-nav" aria-label="Secciones">
+        <a href="#inicio" class="is-active" aria-current="location">Inicio</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#estima">Presupuesto · VALORA</a>
+        <a href="#proceso">Proceso</a>
+        <a href="#faq">Preguntas frecuentes</a>
+      </nav>
     </div>
-    <nav class="head-nav" aria-label="Secciones">
-      <a href="#inicio" class="is-active" aria-current="location">Inicio</a>
-      <a href="#servicios">Servicios</a>
-      <a href="#estima">Presupuesto · VALORA</a>
-      <a href="#proceso">Proceso</a>
-      <a href="#faq">Preguntas frecuentes</a>
-    </nav>
   </div>
 </header>
 
