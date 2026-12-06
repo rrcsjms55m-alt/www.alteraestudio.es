@@ -763,7 +763,7 @@
       </div>
       <details>
         <summary>¿Cuánto cuesta reformar un piso en Madrid?</summary>
-        <p>Depende de la superficie, el estado de la vivienda, la distribución, la calidad de acabados que elijas y la ubicación. Por eso no publicamos una tarifa única por nivel de acabados: con VALORA <span class="by-altera">by Altera Estudio</span> recibes al instante un presupuesto preliminar en PDF, detallado por partidas, preliminar y no vinculante, que se descarga desde la propia página a partir de tus datos, y un correo automático de confirmación con el resumen de tu estimación; el presupuesto definitivo se cierra tras visita y medición, ajustado a tu caso concreto, sin IVA y sin licencias, tasas ni mobiliario. El proyecto de arquitectura y la dirección facultativa sí están incluidos.</p>
+        <p>Depende de la superficie, el estado de la vivienda, la distribución, la calidad de acabados que elijas y la ubicación. Por eso no publicamos una tarifa única por nivel de acabados: con VALORA <span class="by-altera">by Altera Estudio</span> recibes al instante un presupuesto preliminar en PDF, detallado por partidas, preliminar y no vinculante, que se descarga desde la propia página a partir de tus datos; te contactaremos en breve. El presupuesto definitivo se cierra tras visita y medición, ajustado a tu caso concreto, sin IVA y sin licencias, tasas ni mobiliario. El proyecto de arquitectura y la dirección facultativa sí están incluidos.</p>
       </details>
       <details>
         <summary>¿Qué incluye el presupuesto de Altera Estudio?</summary>
@@ -771,7 +771,7 @@
       </details>
       <details>
         <summary>¿La estimación de VALORA <span class="by-altera">by Altera Estudio</span> es un presupuesto?</summary>
-        <p>No. Es una estimación preliminar y no vinculante, generada a partir de los datos que introduces (superficie, tipo de reforma, baños, calidad, antigüedad de la finca y ubicación) y ajustada al diseño preliminar. La recibes al instante en un PDF detallado por partidas que se descarga desde la propia página al enviar el formulario, sin importes mostrados en la web, junto con un correo automático de confirmación con el resumen de tu estimación. El presupuesto definitivo y el plazo de obra definitivo solo se fijan con el diseño final, tras la visita y la medición de la vivienda.</p>
+        <p>No. Es una estimación preliminar y no vinculante, generada a partir de los datos que introduces (superficie, tipo de reforma, baños, calidad, antigüedad de la finca y ubicación) y ajustada al diseño preliminar. La recibes al instante en un PDF detallado por partidas que se descarga desde la propia página al enviar el formulario, sin importes mostrados en la web. Te contactaremos en breve. El presupuesto definitivo y el plazo de obra definitivo solo se fijan con el diseño final, tras la visita y la medición de la vivienda.</p>
       </details>
       <details>
         <summary>¿Cuánto dura una reforma integral?</summary>
@@ -1033,12 +1033,8 @@
     var rango = fmt.format(Math.round(last.totLow)) + " – " + fmt.format(Math.round(last.totHigh));
     var payload = {
       _subject: "Nueva solicitud VALORA — " + nombre + " — presupuesto preliminar",
-      _template: "table",
-      _captcha: "false",
-      _honey: "",
-      // Respuesta automática al solicitante: FormSubmit la envía al email
-      // indicado en el propio formulario, con el resumen de su estimación.
-      _autoresponse: "Hola " + nombre + ", gracias por tu solicitud en Altera Estudio. Hemos recibido tus datos y tu estimación preliminar de reforma es de " + rango + " (sin IVA), con un plazo orientativo de " + last.plazo + ". Es una estimación preliminar y no vinculante: el presupuesto definitivo se cierra tras visita y medición. Tu PDF detallado por partidas se ha descargado desde la propia página al enviar el formulario; si no lo conservas, responde a este correo y te lo reenviamos. Te contactaremos en breve. — Altera Estudio · +34 614 718 804 · info@alteraestudio.es",
+      // Formspree Free: sin autorespuesta. El visitante recibe el PDF al
+      // instante en el navegador; Renato responde a mano.
       nombre: nombre, email: email, telefono: telefono,
       superficie_m2: last.m2, tipo_reforma: TIPO_LABEL[last.tipo], banos: last.banos,
       calidad: CALIDAD_LABEL[last.calidad], antiguedad: ANTIGUEDAD_LABEL[last.antiguedad],
@@ -1051,27 +1047,26 @@
     // El PDF se genera y descarga al instante, sin esperar a la red ni a que
     // el visitante abra ninguna aplicación de correo.
     generatePDF(nombre, email, telefono, comerciales);
-    // Envío directo sin abrir el correo del visitante: POST a FormSubmit,
-    // que entrega la solicitud en info@alteraestudio.es como aviso al estudio
-    // y manda la respuesta automática al solicitante. La primera solicitud
-    // desde el dominio requiere confirmar el email de activación que
-    // FormSubmit envía a esa misma dirección.
+    // Envío directo sin abrir el correo del visitante: POST a Formspree
+    // (plan Free), que entrega la solicitud como aviso al estudio.
+    // Notificaciones por ahora solo a renato.calderon.fp@gmail.com;
+    // info@alteraestudio.es queda pendiente de verificación en Formspree.
     // El éxito solo se anuncia si el servicio confirma la entrega: si la
     // respuesta no es OK, se avisa del fallo y se conserva lo escrito.
-    var send = fetch("https://formsubmit.co/ajax/info@alteraestudio.es", {
+    var send = fetch("https://formspree.io/f/meakqngr", {
       method: "POST",
       headers: {"Content-Type":"application/json","Accept":"application/json"},
       body: JSON.stringify(payload)
     }).then(function(res){
       if(!res) return false;
       return res.json().catch(function(){ return null; }).then(function(data){
-        return res.ok && (!data || data.success === "true" || data.success === true);
+        return res.ok && (!data || data.success === "true" || data.success === true || data.ok === true);
       });
     }).catch(function(){ return false; });
     send.then(function(delivered){
       if(btn){ btn.disabled = false; btn.textContent = "Enviar y recibir mi PDF"; }
       if(delivered){
-        ok.textContent = "✓ Su mensaje ha sido correctamente enviado. Tu presupuesto preliminar en PDF se ha descargado; si no lo ves, revisa tu carpeta de descargas. También te hemos enviado un correo de confirmación con el resumen de tu estimación.";
+        ok.textContent = "✓ Su mensaje ha sido correctamente enviado. Tu presupuesto preliminar en PDF se ha descargado; si no lo ves, revisa tu carpeta de descargas. Te contactaremos en breve.";
         ok.classList.remove("err");
         ok.classList.add("show");
         showToast();
@@ -1225,25 +1220,22 @@
     if(btn){ btn.disabled = true; btn.textContent = "Enviando…"; }
     var payload = {
       _subject: "Nueva reseña desde la web — " + nombre + " (" + valoracion + " de 5)",
-      _template: "table",
-      _captcha: "false",
-      _honey: "",
       nombre: nombre,
       valoracion: valoracion + " de 5 estrellas",
       resena: texto
     };
-    // Mismo mecanismo que el formulario VALORA: POST a FormSubmit, que
-    // entrega la reseña en info@alteraestudio.es. El éxito solo se anuncia
-    // si el servicio confirma la entrega; si falla, se avisa y los datos
-    // escritos se conservan en el formulario.
-    var send = fetch("https://formsubmit.co/ajax/info@alteraestudio.es", {
+    // Mismo mecanismo que el formulario VALORA: POST a Formspree (plan
+    // Free), que entrega la reseña como aviso al estudio. El éxito solo
+    // se anuncia si el servicio confirma la entrega; si falla, se avisa
+    // y los datos escritos se conservan en el formulario.
+    var send = fetch("https://formspree.io/f/xoewqrdp", {
       method: "POST",
       headers: {"Content-Type":"application/json","Accept":"application/json"},
       body: JSON.stringify(payload)
     }).then(function(res){
       if(!res) return false;
       return res.json().catch(function(){ return null; }).then(function(data){
-        return res.ok && (!data || data.success === "true" || data.success === true);
+        return res.ok && (!data || data.success === "true" || data.success === true || data.ok === true);
       });
     }).catch(function(){ return false; });
     send.then(function(delivered){
