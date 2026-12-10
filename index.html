@@ -619,12 +619,6 @@
 
         <div class="calc">
           <form id="calcForm" aria-label="Datos de tu reforma">
-            <div class="field">
-              <label for="m2">Superficie de la vivienda (m²)</label>
-              <input type="number" id="m2" name="m2" min="15" max="400" step="1" value="110" inputmode="numeric" required />
-              <p class="hint">Superficie total de la vivienda. En reformas parciales, VALORA pondera solo la parte afectada. Ejemplo de referencia habitual en el norte de Madrid: una vivienda de 110–120 m², con 3–4 dormitorios y 2 baños.</p>
-            </div>
-
             <fieldset class="field">
               <legend>Tipo de reforma</legend>
               <div class="pills" role="radiogroup" aria-label="Tipo de reforma">
@@ -633,15 +627,35 @@
                 <label><input type="radio" name="tipo" value="cocina" /><span class="pill">Solo cocina</span></label>
                 <label><input type="radio" name="tipo" value="bano" /><span class="pill">Solo baño</span></label>
               </div>
+              <p class="hint">Primero el tipo: de él depende qué superficies te pedimos después.</p>
             </fieldset>
 
-            <div class="field">
-              <label for="banos">Número de baños</label>
+            <div class="field" id="field-m2-interior" hidden>
+              <label for="m2Interior">Superficie interior del piso (m²)</label>
+              <input type="number" id="m2Interior" name="m2_interior" min="10" max="400" step="1" value="95" inputmode="numeric" />
+              <p class="hint">Superficie útil interior, sin terrazas ni zonas comunes. Es la que realmente se reforma.</p>
+            </div>
+
+            <div class="field" id="field-m2-terraza" hidden>
+              <label for="m2Terraza">Superficie de terraza (m²)</label>
+              <input type="number" id="m2Terraza" name="m2_terraza" min="0" max="200" step="0.5" value="0" inputmode="decimal" />
+              <p class="hint">Aparte. Solo si hay terraza a reformar; si no hay, déjalo en 0.</p>
+            </div>
+
+            <div class="field" id="field-m2-vivienda">
+              <label for="m2">Superficie total (m²)</label>
+              <input type="number" id="m2" name="m2" min="15" max="400" step="1" value="95" inputmode="numeric" readonly />
+              <p class="hint">Total = interior + terraza. Se calcula solo, no se pide al cliente.</p>
+            </div>
+
+            <div class="field" id="field-banos">
+              <label for="banos">Número de baños a intervenir</label>
               <select id="banos" name="banos">
                 <option value="1">1 baño</option>
                 <option value="2" selected>2 baños</option>
                 <option value="3">3 baños o más</option>
               </select>
+              <p class="hint">Solo los baños que se van a reformar, no los totales de la vivienda.</p>
             </div>
 
             <fieldset class="field">
@@ -653,6 +667,28 @@
               </div>
               <p class="hint">Elige el nivel de acabados que buscas, sin tarifa publicada: la estimación se ajusta después en visita según la ubicación, el estado de la vivienda y las calidades concretas. Sin IVA.</p>
             </fieldset>
+
+            <fieldset class="field">
+              <legend>¿Cuándo quieres empezar la reforma?</legend>
+              <div class="pills" role="radiogroup" aria-label="¿Cuándo quieres empezar la reforma?">
+                <label><input type="radio" name="inicio" value="lo-antes" /><span class="pill">Lo antes posible</span></label>
+                <label><input type="radio" name="inicio" value="1-mes" /><span class="pill">En 1 mes</span></label>
+                <label><input type="radio" name="inicio" value="2-3-meses" checked /><span class="pill">En 2-3 meses</span></label>
+                <label><input type="radio" name="inicio" value="4-6-meses" /><span class="pill">En 4-6 meses</span></label>
+                <label><input type="radio" name="inicio" value="mas-6-meses" /><span class="pill">Más de 6 meses</span></label>
+                <label><input type="radio" name="inicio" value="solo-informo" /><span class="pill">Solo me estoy informando</span></label>
+              </div>
+            </fieldset>
+            <fieldset id="usoField">
+              <legend>¿Para qué quieres la vivienda?</legend>
+              <div class="pills" role="radiogroup" aria-label="¿Para qué quieres la vivienda?">
+                <label><input type="radio" name="uso" value="vivir" checked /><span class="pill">Para vivir en ella</span></label>
+                <label><input type="radio" name="uso" value="alquiler-habitual" /><span class="pill">Para alquilarla como vivienda habitual</span></label>
+                <label><input type="radio" name="uso" value="alquiler-temporada" /><span class="pill">Para alquilarla por temporadas o turismo</span></label>
+                <label><input type="radio" name="uso" value="vender" /><span class="pill">Para venderla</span></label>
+              </div>
+            </fieldset>
+            <p class="hint" id="ivaLine">IVA: 10 % (de manera tentativa).</p>
 
             <fieldset class="field">
               <legend>Antigüedad de la finca</legend>
@@ -907,7 +943,7 @@
   </div>
 </footer>
 
-<div class="toast" id="sendToast" role="status" aria-live="polite">✓ Su mensaje ha sido correctamente enviado.<small>Te enviaremos tu presupuesto preliminar por email en breve.</small></div>
+<div class="toast" id="sendToast" role="status" aria-live="polite">✓ Su mensaje ha sido correctamente enviado.<small>Te enviaremos tu presupuesto preliminar por email en breve. Un representante te responderá a la brevedad.</small></div>
 
 <a class="wa-float" href="https://wa.me/34614718804" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></a>
 
@@ -922,6 +958,9 @@
   var ZONA_LABEL = { norte:"Norte de Madrid", centro:"Madrid centro y resto de la capital", area:"Área metropolitana", fuera:"Fuera de Madrid" };
   var CP_FACTOR = { "28046":1.05, "28760":1.05, "28100":1.05, "28004":1.10, "28001":1.10, "28006":1.10, "28014":1.10, "28010":1.10, "28015":1.10 };
   var TIPO_LABEL = { "integral":"Reforma integral", "cocina-banos":"Cocina y baños", "cocina":"Solo cocina", "bano":"Solo baño" };
+  var INICIO_LABEL = { "lo-antes":"Lo antes posible", "1-mes":"En 1 mes", "2-3-meses":"En 2-3 meses", "4-6-meses":"En 4-6 meses", "mas-6-meses":"Más de 6 meses", "solo-informo":"Solo me estoy informando" };
+  var USO_LABEL = { "vivir":"Para vivir en ella", "alquiler-habitual":"Para alquilarla como vivienda habitual", "alquiler-temporada":"Para alquilarla por temporadas o turismo", "vender":"Para venderla" };
+  var USO_IVA = { "vivir":0.10, "alquiler-habitual":0.10, "alquiler-temporada":0.21, "vender":0.21 };
   var CHAPTERS = {
     "integral":[
       "Proyecto de arquitectura y dirección facultativa",
@@ -981,34 +1020,96 @@
     if(tipo==="cocina") return "5 – 8 semanas";
     return "3 – 5 semanas";
   }
+  // Superficies asumidas en reformas parciales (aprobado 10/12/2026): no se
+  // piden al cliente, porque es una estimación, y se declaran como asumidas
+  // en el PDF. Para no hundir la estimación al pasar de m² de vivienda a
+  // m² afectados, la parcial usa m² afectados × €/m² × 3,5, calibrado para
+  // que el nivel quede casi igual que con el scopeFactor anterior
+  // (ej. solo cocina, 110 m², media: antes 20.625 €; 10 m² × 625 × 3,5 = 21.875 €).
+  var COCINA_ASUMIDA = 10, BANO_ASUMIDO = 5, FACTOR_PARCIAL = 3.5;
+  function updateFields(){
+    var tipo = document.querySelector('input[name="tipo"]:checked').value;
+    var fViv = document.getElementById("field-m2-vivienda");
+    var m2El = document.getElementById("m2");
+    var fInt = document.getElementById("field-m2-interior");
+    var fTer = document.getElementById("field-m2-terraza");
+    var fBan = document.getElementById("field-banos");
+    var esIntegral = tipo === "integral";
+    var hayBano = tipo === "cocina-banos" || tipo === "bano";
+    fViv.hidden = !esIntegral;
+    fInt.hidden = !esIntegral;
+    fTer.hidden = !esIntegral;
+    var mIntEl = document.getElementById("m2Interior");
+    mIntEl.required = esIntegral;
+    m2El.readOnly = true;
+    if(!esIntegral){ m2El.value = ""; mIntEl.value = ""; document.getElementById("m2Terraza").value = ""; }
+    fBan.hidden = !hayBano; // solo cocina: sin número de baños ni referencia a baños
+  }
   var last = null;
   function calc(){
-    var m2 = parseFloat(document.getElementById("m2").value);
-    if(!isFinite(m2) || m2<15) m2 = 15;
-    if(m2>400) m2 = 400;
     var tipo = document.querySelector('input[name="tipo"]:checked').value;
     var calidad = document.querySelector('input[name="calidad"]:checked').value;
-    var banos = parseInt(document.getElementById("banos").value,10) || 1;
+    var banosSel = parseInt(document.getElementById("banos").value,10) || 1;
+    var banos = tipo === "cocina" ? 0 : banosSel; // solo cocina: no interviene ningún baño
     var antiguedad = document.querySelector('input[name="antiguedad"]:checked').value;
     var zona = document.querySelector('input[name="zona"]:checked').value;
+    var inicioEl = document.querySelector('input[name="inicio"]:checked');
+    var inicio = inicioEl ? inicioEl.value : "2-3-meses";
+    var usoEl = document.querySelector('input[name="uso"]:checked');
+    // El uso se pregunta siempre: también una cocina o un baño se pueden
+    // reformar para mejorar el alquiler, no solo para uso propio
+    var uso = usoEl ? usoEl.value : "vivir";
+    var ivaRate = USO_IVA[uso] || 0.10;
+    var ivaLine = document.getElementById("ivaLine");
+    if (ivaLine) ivaLine.textContent = "IVA: " + Math.round(ivaRate*100) + " % (de manera tentativa).";
     var cpRaw = document.getElementById("cp").value.replace(/\D/g,"");
     var cpValido = /^[0-9]{5}$/.test(cpRaw);
     var range = RANGES[calidad];
-    var f = scopeFactor(tipo, banos);
     var fAnt = ANTIGUEDAD_FACTOR[antiguedad] || 1;
     var fZona = ZONA_FACTOR[zona] || 1;
     if(cpValido && CP_FACTOR.hasOwnProperty(cpRaw)) fZona = CP_FACTOR[cpRaw];
-    var obraLow = m2*range[0]*f*fAnt*fZona, obraHigh = m2*range[1]*f*fAnt*fZona;
     var imp = (antiguedad==="pre1950" || antiguedad==="1950-1979") ? 0.15 : 0.10;
+    var m2 = null, m2Interior = null, m2Terraza = null, m2Cocina = null, cocinaAsumida = false, banosM2 = [], afectada = 0, obraLow, obraHigh, supAsumidas = "";
+    if(tipo === "integral"){
+      var mInt = parseFloat(document.getElementById("m2Interior").value);
+      if(!isFinite(mInt) || mInt<10) mInt = 10;
+      var mTer = parseFloat(document.getElementById("m2Terraza").value);
+      if(!isFinite(mTer) || mTer<0) mTer = 0;
+      m2Interior = mInt; m2Terraza = mTer;
+      m2 = mInt + mTer;
+      document.getElementById("m2").value = m2;
+      if(m2<15) m2 = 15;
+      if(m2>400) m2 = 400;
+      var f = scopeFactor(tipo, banos);
+      obraLow = m2*range[0]*f*fAnt*fZona; obraHigh = m2*range[1]*f*fAnt*fZona;
+      afectada = m2;
+    } else {
+      // Parcial: superficies siempre asumidas, no se piden al cliente.
+      var partesAsumidas = [];
+      if(tipo === "cocina-banos" || tipo === "cocina"){
+        m2Cocina = COCINA_ASUMIDA; cocinaAsumida = true; afectada += m2Cocina;
+        partesAsumidas.push("Cocina: " + m2Cocina + " m² (asumida)");
+      }
+      if(tipo === "cocina-banos" || tipo === "bano"){
+        for(var i=1;i<=banos;i++){
+          banosM2.push({bano: i, m2: BANO_ASUMIDO, asumida: true});
+          afectada += BANO_ASUMIDO;
+          partesAsumidas.push("Baño " + i + ": " + BANO_ASUMIDO + " m² (asumido)");
+        }
+      }
+      supAsumidas = partesAsumidas.join("; ");
+      obraLow = afectada*range[0]*FACTOR_PARCIAL*fAnt*fZona;
+      obraHigh = afectada*range[1]*FACTOR_PARCIAL*fAnt*fZona;
+    }
     var totLow = obraLow*(1+imp), totHigh = obraHigh*(1+imp);
     // La estimación se calcula internamente pero NUNCA se muestra en pantalla:
     // el usuario la recibe solo en el PDF detallado por partidas enviado por email.
-    last = { m2:m2, tipo:tipo, calidad:calidad, banos:banos, antiguedad:antiguedad, zona:zona, cp:(cpValido ? cpRaw : ""), totLow:totLow, totHigh:totHigh, plazo:plazo(tipo, m2), chapters:CHAPTERS[tipo] };
+    last = { m2:m2, m2Interior:m2Interior, m2Terraza:m2Terraza, m2Cocina:m2Cocina, cocinaAsumida:cocinaAsumida, banosM2:banosM2, afectada:afectada, supAsumidas:supAsumidas, tipo:tipo, calidad:calidad, banos:banos, antiguedad:antiguedad, zona:zona, inicio:inicio, uso:uso, ivaRate:ivaRate, cp:(cpValido ? cpRaw : ""), totLow:totLow, totHigh:totHigh, plazo:plazo(tipo, m2 || afectada), chapters:CHAPTERS[tipo] };
   }
   document.getElementById("calcForm").addEventListener("input", calc);
-  document.getElementById("calcForm").addEventListener("change", calc);
+  document.getElementById("calcForm").addEventListener("change", function(){ updateFields(); calc(); });
   document.getElementById("calcForm").addEventListener("submit", function(e){ e.preventDefault(); calc(); });
-  calc();
+  updateFields(); calc();
 
   function showToast(){
     var t = document.getElementById("sendToast");
@@ -1104,7 +1205,7 @@
       doc.text("PRESUPUESTO PRELIMINAR DE REFORMA", L, y+6, {charSpace:0.6});
       doc.setFont("helvetica","bold"); doc.setFontSize(15); doc.setTextColor(INK[0],INK[1],INK[2]);
       y += 14;
-      doc.text(TIPO_LABEL[last.tipo] + " · " + last.m2 + " m² · Calidad " + CALIDAD_LABEL[last.calidad], L, y);
+      doc.text(TIPO_LABEL[last.tipo] + " · " + (last.m2 || last.afectada) + " m² · Calidad " + CALIDAD_LABEL[last.calidad], L, y);
       doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
       y += 5.5;
       doc.text("Estimación generada a partir de los datos facilitados en la web · " + fecha, L, y);
@@ -1114,12 +1215,21 @@
       y = kv(y, "Teléfono", telefono);
       y = section(y+3, "DATOS DE LA VIVIENDA");
       y = kv(y, "Tipo de reforma", TIPO_LABEL[last.tipo]);
-      y = kv(y, "Superficie", last.m2 + " m²");
+      if(last.tipo === "integral"){
+        y = kv(y, "Superficie interior del piso", (last.m2Interior != null ? last.m2Interior : "—") + " m²");
+        y = kv(y, "Superficie de terraza", (last.m2Terraza != null ? last.m2Terraza : "—") + " m²");
+        y = kv(y, "Superficie total", last.m2 + " m² (interior + terraza)");
+      } else {
+        y = kv(y, "Superficie afectada", last.afectada + " m²");
+        y = kv(y, "Superficies asumidas", last.supAsumidas || "—");
+      }
       y = kv(y, "Calidad de acabados", CALIDAD_LABEL[last.calidad]);
-      y = kv(y, "Baños", String(last.banos));
+      y = kv(y, "Baños", last.tipo === "cocina" ? "— (no aplica, solo cocina)" : String(last.banos));
       y = kv(y, "Antigüedad de la finca", ANTIGUEDAD_LABEL[last.antiguedad]);
       y = kv(y, "Ubicación", ZONA_LABEL[last.zona]);
       y = kv(y, "Código postal", last.cp || "—");
+      y = kv(y, "¿Cuándo quieres empezar?", INICIO_LABEL[last.inicio] || "—");
+      y = kv(y, "¿Para qué quieres la vivienda?", USO_LABEL[last.uso] || "—");
       y += 3;
       var boxH = 30;
       doc.setFillColor(INK[0],INK[1],INK[2]); doc.rect(L, y, W, boxH, "F");
@@ -1129,8 +1239,9 @@
       doc.setFont("helvetica","bold"); doc.setFontSize(20);
       doc.text(eur(totLow) + "  –  " + eur(totHigh), L+5, y+15);
       doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
-      doc.text("Con IVA general (21 %, como aplica el calculador): " + eur(Math.round(last.totLow*1.21)) + " – " + eur(Math.round(last.totHigh*1.21)), L+5, y+21.5);
-      doc.text("Con IVA reducido (10 %, vivienda habitual, si se cumplen las condiciones legales): " + eur(Math.round(last.totLow*1.10)) + " – " + eur(Math.round(last.totHigh*1.10)), L+5, y+26.5);
+      var ivaPct = Math.round((last.ivaRate||0.10)*100);
+      var ivaNota = ivaPct===10 ? " (de manera tentativa; se tendrán que cumplir ciertas condiciones)" : " (de manera tentativa)";
+      doc.text("Con IVA (" + ivaPct + " %" + ivaNota + "): " + eur(Math.round(last.totLow*(1+(last.ivaRate||0.10)))) + " – " + eur(Math.round(last.totHigh*(1+(last.ivaRate||0.10)))), L+5, y+21.5);
       y += boxH + 5;
       if(last.tipo === "integral"){
         y = section(y, "DESGLOSE ORIENTATIVO POR CAPÍTULOS");
@@ -1254,9 +1365,16 @@
       // Formspree Free: sin autorespuesta. La estimación llega por email
       // a través del Worker; si ese envío falla, Renato responde a mano.
       nombre: nombre, email: email, telefono: telefono,
-      superficie_m2: last.m2, tipo_reforma: TIPO_LABEL[last.tipo], banos: last.banos,
+      superficie_m2: last.m2 || last.afectada, tipo_reforma: TIPO_LABEL[last.tipo], banos: last.banos,
+      superficie_interior_m2: last.m2Interior != null ? last.m2Interior : "—",
+      superficie_terraza_m2: last.m2Terraza != null ? last.m2Terraza : "—",
+      superficie_afectada_m2: last.afectada,
+      superficies_asumidas: last.supAsumidas || "—",
+      uso: USO_LABEL[last.uso] || "—",
+      iva_tentativo: Math.round((last.ivaRate||0.10)*100) + " %",
       calidad: CALIDAD_LABEL[last.calidad], antiguedad: ANTIGUEDAD_LABEL[last.antiguedad],
       ubicacion: ZONA_LABEL[last.zona], codigo_postal: last.cp || "—",
+      cuando_quiere_empezar: INICIO_LABEL[last.inicio] || "—",
       plazo_orientativo: last.plazo,
       estimacion_preliminar_sin_iva: rango,
       comunicaciones_comerciales: comerciales ? "Sí" : "No",
@@ -1272,9 +1390,14 @@
     if(pdfBlob){
       var fd = new FormData();
       fd.append("nombre", nombre); fd.append("email", email); fd.append("telefono", telefono);
-      fd.append("m2", String(last.m2)); fd.append("tipo", TIPO_LABEL[last.tipo]); fd.append("banos", String(last.banos));
+      fd.append("m2", String(last.m2 || last.afectada)); fd.append("tipo", TIPO_LABEL[last.tipo]); fd.append("banos", String(last.banos));
+      fd.append("m2_interior", last.m2Interior != null ? String(last.m2Interior) : ""); fd.append("m2_terraza", last.m2Terraza != null ? String(last.m2Terraza) : "");
+      fd.append("superficie_afectada", String(last.afectada)); fd.append("superficies_asumidas", last.supAsumidas || "");
       fd.append("calidad", CALIDAD_LABEL[last.calidad]); fd.append("antiguedad", ANTIGUEDAD_LABEL[last.antiguedad]);
       fd.append("ubicacion", ZONA_LABEL[last.zona]); fd.append("cp", last.cp || "");
+      fd.append("inicio", INICIO_LABEL[last.inicio] || "—");
+      fd.append("uso", USO_LABEL[last.uso] || "—");
+      fd.append("iva", Math.round((last.ivaRate||0.10)*100) + " %");
       fd.append("plazo", last.plazo); fd.append("rango", rango);
       fd.append("comerciales", comerciales ? "Sí" : "No");
       var hp = document.getElementById("leadHoneypot"); fd.append("website", hp ? hp.value : "");
