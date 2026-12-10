@@ -658,6 +658,19 @@
               <p class="hint">Solo los baños que se van a reformar, no los totales de la vivienda.</p>
             </div>
 
+            <div class="field" id="field-dormitorios" hidden>
+              <label for="dormitorios">Número de dormitorios</label>
+              <select id="dormitorios" name="dormitorios">
+                <option value="1">1 dormitorio</option>
+                <option value="2" selected>2 dormitorios</option>
+                <option value="3">3 dormitorios</option>
+                <option value="4">4 dormitorios</option>
+                <option value="5">5 dormitorios</option>
+                <option value="6">6 dormitorios o más</option>
+              </select>
+              <p class="hint">Solo orientativo: nos ayuda a preparar la visita y la propuesta. No cambia la estimación.</p>
+            </div>
+
             <fieldset class="field">
               <legend>Calidad de acabados</legend>
               <div class="pills" role="radiogroup" aria-label="Calidad de acabados">
@@ -1034,8 +1047,9 @@
     var fInt = document.getElementById("field-m2-interior");
     var fTer = document.getElementById("field-m2-terraza");
     var fBan = document.getElementById("field-banos");
+    var fDor = document.getElementById("field-dormitorios");
     var esIntegral = tipo === "integral";
-    var hayBano = tipo === "cocina-banos" || tipo === "bano";
+    var hayBano = tipo === "integral" || tipo === "cocina-banos" || tipo === "bano";
     fViv.hidden = !esIntegral;
     fInt.hidden = !esIntegral;
     fTer.hidden = !esIntegral;
@@ -1044,6 +1058,7 @@
     m2El.readOnly = true;
     if(!esIntegral){ m2El.value = ""; mIntEl.value = ""; document.getElementById("m2Terraza").value = ""; }
     fBan.hidden = !hayBano; // solo cocina: sin número de baños ni referencia a baños
+    fDor.hidden = !esIntegral; // dormitorios solo en integral; en parciales no se pregunta
   }
   var last = null;
   function calc(){
@@ -1051,6 +1066,8 @@
     var calidad = document.querySelector('input[name="calidad"]:checked').value;
     var banosSel = parseInt(document.getElementById("banos").value,10) || 1;
     var banos = tipo === "cocina" ? 0 : banosSel; // solo cocina: no interviene ningún baño
+    var dormSel = parseInt(document.getElementById("dormitorios").value,10) || 2;
+    var dormitorios = tipo === "integral" ? dormSel : null; // solo en integral, orientativo: no cambia la estimación
     var antiguedad = document.querySelector('input[name="antiguedad"]:checked').value;
     var zona = document.querySelector('input[name="zona"]:checked').value;
     var inicioEl = document.querySelector('input[name="inicio"]:checked');
@@ -1104,7 +1121,7 @@
     var totLow = obraLow*(1+imp), totHigh = obraHigh*(1+imp);
     // La estimación se calcula internamente pero NUNCA se muestra en pantalla:
     // el usuario la recibe solo en el PDF detallado por partidas enviado por email.
-    last = { m2:m2, m2Interior:m2Interior, m2Terraza:m2Terraza, m2Cocina:m2Cocina, cocinaAsumida:cocinaAsumida, banosM2:banosM2, afectada:afectada, supAsumidas:supAsumidas, tipo:tipo, calidad:calidad, banos:banos, antiguedad:antiguedad, zona:zona, inicio:inicio, uso:uso, ivaRate:ivaRate, cp:(cpValido ? cpRaw : ""), totLow:totLow, totHigh:totHigh, plazo:plazo(tipo, m2 || afectada), chapters:CHAPTERS[tipo] };
+    last = { m2:m2, m2Interior:m2Interior, m2Terraza:m2Terraza, m2Cocina:m2Cocina, cocinaAsumida:cocinaAsumida, banosM2:banosM2, afectada:afectada, supAsumidas:supAsumidas, tipo:tipo, calidad:calidad, banos:banos, dormitorios:dormitorios, antiguedad:antiguedad, zona:zona, inicio:inicio, uso:uso, ivaRate:ivaRate, cp:(cpValido ? cpRaw : ""), totLow:totLow, totHigh:totHigh, plazo:plazo(tipo, m2 || afectada), chapters:CHAPTERS[tipo] };
   }
   document.getElementById("calcForm").addEventListener("input", calc);
   document.getElementById("calcForm").addEventListener("change", function(){ updateFields(); calc(); });
@@ -1225,6 +1242,9 @@
       }
       y = kv(y, "Calidad de acabados", CALIDAD_LABEL[last.calidad]);
       y = kv(y, "Baños", last.tipo === "cocina" ? "— (no aplica, solo cocina)" : String(last.banos));
+      if(last.tipo === "integral"){
+        y = kv(y, "Dormitorios", last.dormitorios != null ? String(last.dormitorios) : "—");
+      }
       y = kv(y, "Antigüedad de la finca", ANTIGUEDAD_LABEL[last.antiguedad]);
       y = kv(y, "Ubicación", ZONA_LABEL[last.zona]);
       y = kv(y, "Código postal", last.cp || "—");
@@ -1366,6 +1386,7 @@
       // a través del Worker; si ese envío falla, Renato responde a mano.
       nombre: nombre, email: email, telefono: telefono,
       superficie_m2: last.m2 || last.afectada, tipo_reforma: TIPO_LABEL[last.tipo], banos: last.banos,
+      dormitorios: last.dormitorios != null ? last.dormitorios : "—",
       superficie_interior_m2: last.m2Interior != null ? last.m2Interior : "—",
       superficie_terraza_m2: last.m2Terraza != null ? last.m2Terraza : "—",
       superficie_afectada_m2: last.afectada,
@@ -1391,6 +1412,7 @@
       var fd = new FormData();
       fd.append("nombre", nombre); fd.append("email", email); fd.append("telefono", telefono);
       fd.append("m2", String(last.m2 || last.afectada)); fd.append("tipo", TIPO_LABEL[last.tipo]); fd.append("banos", String(last.banos));
+      fd.append("dormitorios", last.dormitorios != null ? String(last.dormitorios) : "");
       fd.append("m2_interior", last.m2Interior != null ? String(last.m2Interior) : ""); fd.append("m2_terraza", last.m2Terraza != null ? String(last.m2Terraza) : "");
       fd.append("superficie_afectada", String(last.afectada)); fd.append("superficies_asumidas", last.supAsumidas || "");
       fd.append("calidad", CALIDAD_LABEL[last.calidad]); fd.append("antiguedad", ANTIGUEDAD_LABEL[last.antiguedad]);
