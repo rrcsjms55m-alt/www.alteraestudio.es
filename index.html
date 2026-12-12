@@ -445,6 +445,13 @@
     .wa-float svg{width:26px;height:26px}
     footer{padding-bottom:5.5rem}
   }
+  /* VALORA cocina/baños 12/12/2026 */
+  .field textarea{width:100%;background:var(--dark-2);border:1px solid var(--dark-line);border-radius:10px;color:var(--dark-ink);font:inherit;padding:.65rem .8rem;min-height:88px;resize:vertical}
+  .field textarea::placeholder{color:var(--dark-muted)}
+  .bloque-bano{border:1px solid var(--dark-line);border-radius:14px;padding:1rem 1rem .2rem;margin-bottom:1.15rem}
+  .btn-anadir,.btn-quitar{background:var(--dark-2);border:1px solid #E9A87C;color:#E9A87C;border-radius:999px;padding:.6rem 1.1rem;font:inherit;font-weight:600;cursor:pointer;margin-bottom:.8rem;min-height:44px}
+  .btn-quitar{border-color:var(--dark-line);color:var(--dark-muted)}
+  .desc-calidad{background:var(--dark-2);border:1px solid var(--dark-line);border-radius:10px;padding:.8rem .95rem;color:var(--dark-muted);font-size:.93rem;margin-top:.6rem}
 </style>
 </head>
 <body>
@@ -479,7 +486,7 @@
       <div>
         <p class="over">Reformas y diseño · Madrid</p>
         <h1>Reformas integrales en Madrid, <span class="h1b">del diseño a la entrega</span></h1>
-        <p class="lede" style="margin-top:1rem"><strong>¿Qué hacemos?</strong> Reformas integrales, del diseño a la entrega, con precio cerrado y dirección de obra propia. <strong>¿Dónde?</strong> En el área metropolitana de Madrid, especialistas en la zona norte. Antes de la primera visita, ya puedes solicitar el presupuesto preliminar de tu reforma con <strong>VALORA <span class="by-altera">by Altera Estudio</span></strong>: un presupuesto preliminar detallado por partidas que recibirás por email al enviar tus datos, sin abrir tu correo.</p>
+        <p class="lede" style="margin-top:1rem"><strong>¿Qué hacemos?</strong> Reformas integrales, del diseño a la entrega, con precio cerrado y dirección de obra propia. <strong>¿Dónde?</strong> En el área metropolitana de Madrid, especialistas en la zona norte. Antes de la primera visita, ya puedes solicitar el presupuesto preliminar de tu reforma con <strong>VALORA <span class="by-altera">by Altera Estudio</span></strong>: un presupuesto preliminar con un número cerrado y sus condiciones que recibirás por email al enviar tus datos, sin abrir tu correo.</p>
         <p class="lede" style="margin-top:1rem"><strong>Primera visita y diseño inicial gratuitos, sin compromiso.</strong> Y presupuesto abierto: te entregamos una plantilla con mediciones y precios para que puedas verificarlo partida a partida.</p>
         <div class="hero-actions">
           <a class="btn primary" href="#estima">Calcular mi presupuesto preliminar</a>
@@ -615,7 +622,7 @@
       <div class="estima">
         <p class="over">VALORA <span class="by-altera">by Altera Estudio</span> <span class="beta">Beta</span></p>
         <h2 id="estima-t">¿Cuánto costaría tu reforma?</h2>
-        <p class="lede" style="margin-top:.7rem">Rellena los datos de tu proyecto — superficie, tipo, baños, acabados, antigüedad de la finca y ubicación — y tus datos de contacto, y recibes tu presupuesto preliminar por email, detallado por partidas, preliminar y no vinculante. En esta página no mostramos importes: la estimación te llega por email, y el presupuesto definitivo se cierra tras visita y medición, sin compromiso. <strong>Primera visita y diseño inicial gratuitos, sin compromiso.</strong> Trabajamos con presupuesto abierto: te entregamos una plantilla con mediciones y precios para que puedas verificarlo partida a partida.</p>
+        <p class="lede" style="margin-top:.7rem">Configura tu reforma — cocina, baños o integral — y tus datos de contacto, y recibes tu presupuesto preliminar por email, con un número cerrado y sus condiciones, preliminar y no vinculante. En esta página no mostramos importes: la estimación te llega por email, y el precio definitivo se cierra tras reunión, visita y medición, sin compromiso. <strong>Primera visita y diseño inicial gratuitos, sin compromiso.</strong> En la propuesta tras la visita trabajamos con presupuesto abierto: plantilla con mediciones y precios para verificarlo partida a partida.</p>
 
         <div class="calc">
           <form id="calcForm" aria-label="Datos de tu reforma">
@@ -627,8 +634,44 @@
                 <label><input type="radio" name="tipo" value="cocina" /><span class="pill">Solo cocina</span></label>
                 <label><input type="radio" name="tipo" value="bano" /><span class="pill">Solo baño</span></label>
               </div>
-              <p class="hint">Primero el tipo: de él depende qué superficies te pedimos después.</p>
+              <p class="hint">Primero el tipo: de él depende qué te pedimos después. ¿Buscas reparaciones, rehabilitación o mantenimiento? Están en <a href="#otros-servicios" style="color:#E9A87C">«Otros servicios»</a>, más abajo en esta página.</p>
             </fieldset>
+
+
+            <div id="campos-cocina" hidden>
+              <fieldset class="field">
+                <legend>¿Cuánto mide tu cocina?</legend>
+                <div class="pills" role="radiogroup" aria-label="Tamaño de la cocina">
+                  <label><input type="radio" name="cocina_tamano" value="pequena" /><span class="pill">Pequeña · unos 6 m²</span></label>
+                  <label><input type="radio" name="cocina_tamano" value="mediana" checked /><span class="pill">Mediana · 6 a 15 m²</span></label>
+                  <label><input type="radio" name="cocina_tamano" value="grande" /><span class="pill">Grande · 15 a 25 m²</span></label>
+                  <label><input type="radio" name="cocina_tamano" value="muy-grande" /><span class="pill">Muy grande · más de 25 m²</span></label>
+                </div>
+                <p class="hint">A ojo, sin medir: nos sirve para ajustar la estimación a tu cocina.</p>
+              </fieldset>
+              <fieldset class="field">
+                <legend>Acabado de los muebles de cocina</legend>
+                <div class="pills" role="radiogroup" aria-label="Acabado de los muebles de cocina">
+                  <label><input type="radio" name="cocina_acabado" value="mate" checked /><span class="pill">Mate</span></label>
+                  <label><input type="radio" name="cocina_acabado" value="lacado" /><span class="pill">Lacado</span></label>
+                  <label><input type="radio" name="cocina_acabado" value="madera" /><span class="pill">Madera</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="field">
+                <legend>Encimera</legend>
+                <div class="pills" role="radiogroup" aria-label="Encimera">
+                  <label><input type="radio" name="cocina_encimera" value="laminada" /><span class="pill">Laminada</span></label>
+                  <label><input type="radio" name="cocina_encimera" value="cuarzo" checked /><span class="pill">Cuarzo</span></label>
+                  <label><input type="radio" name="cocina_encimera" value="granito" /><span class="pill">Granito</span></label>
+                  <label><input type="radio" name="cocina_encimera" value="porcelanica" /><span class="pill">Porcelánica</span></label>
+                </div>
+              </fieldset>
+              <div class="field">
+                <label for="cocinaPersonalizada">¿Tu cocina es personalizada? Descríbela</label>
+                <textarea id="cocinaPersonalizada" name="cocina_personalizada" maxlength="1000" placeholder="Ej.: cocina abierta al salón con isla de 2,4 m, muebles hasta el techo y despensa extraíble."></textarea>
+                <p class="hint">La evaluamos con esas características y el presupuesto preliminar se ajusta a tu descripción.</p>
+              </div>
+            </div>
 
             <div class="field" id="field-m2-interior" hidden>
               <label for="m2Interior">Superficie interior del piso (m²)</label>
@@ -658,6 +701,57 @@
               <p class="hint">Solo los baños que se van a reformar, no los totales de la vivienda.</p>
             </div>
 
+
+            <div id="campos-bano" hidden>
+              <div id="listaBanos"></div>
+              <button type="button" id="anadirBano" class="btn-anadir">+ Añadir otro baño distinto</button>
+              <p class="hint">Si dos baños son iguales, pon cantidad 2 unidades en el mismo bloque. Si son distintos, añade un bloque por cada uno: solo se cotizan los baños que actives.</p>
+              <template id="plantillaBano">
+                <fieldset class="field bloque-bano">
+                  <legend class="titulo-bano">Baño 1</legend>
+                  <div class="field">
+                    <label>Cantidad de baños iguales</label>
+                    <select class="bano-cantidad" aria-label="Cantidad de baños iguales">
+                      <option value="1" selected>1 unidad</option>
+                      <option value="2">2 unidades</option>
+                      <option value="3">3 unidades</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>¿Qué tipo de baño es?</label>
+                    <div class="pills" role="radiogroup" aria-label="Tipo de baño">
+                      <label><input type="radio" class="bano-tipo" value="aseo" /><span class="pill">Aseo de cortesía</span></label>
+                      <label><input type="radio" class="bano-tipo" value="ducha" checked /><span class="pill">Baño con ducha</span></label>
+                      <label><input type="radio" class="bano-tipo" value="banera" /><span class="pill">Baño con bañera</span></label>
+                      <label><input type="radio" class="bano-tipo" value="personalizado" /><span class="pill">Baño personalizado</span></label>
+                    </div>
+                    <p class="hint">Inodoro y lavabo van incluidos siempre, en la categoría de la calidad que elijas.</p>
+                  </div>
+                  <div class="field bano-personalizado" hidden>
+                    <label>Describe tu baño personalizado</label>
+                    <textarea class="bano-descripcion" maxlength="1000" placeholder="Ej.: baño con ducha y bañera exenta, doble lavabo y ventana grande."></textarea>
+                    <p class="hint">Lo evaluamos con esas características y el presupuesto preliminar se ajusta a tu descripción.</p>
+                  </div>
+                  <div class="field">
+                    <label>¿Se mantiene la distribución?</label>
+                    <div class="pills" role="radiogroup" aria-label="Distribución del baño">
+                      <label><input type="radio" class="bano-distribucion" value="mantener" checked /><span class="pill">Sí, mismos sitios</span></label>
+                      <label><input type="radio" class="bano-distribucion" value="cambiar" /><span class="pill">No, quiero mover piezas</span></label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Extras por encima de la calidad elegida</label>
+                    <div class="pills">
+                      <label><input type="checkbox" class="bano-extra" value="suelo-radiante" /><span class="pill">Suelo radiante eléctrico</span></label>
+                      <label><input type="checkbox" class="bano-extra" value="toallero-electrico" /><span class="pill">Toallero eléctrico</span></label>
+                    </div>
+                  </div>
+                  <label class="check" style="margin-bottom:.8rem"><input type="checkbox" class="bano-remocion" checked /><span>Incluye remoción del baño existente y eliminación de escombros y material retirado.</span></label>
+                  <button type="button" class="btn-quitar" hidden>Quitar este baño</button>
+                </fieldset>
+              </template>
+            </div>
+
             <div class="field" id="field-dormitorios" hidden>
               <label for="dormitorios">Número de dormitorios</label>
               <select id="dormitorios" name="dormitorios">
@@ -671,6 +765,17 @@
               <p class="hint">Solo orientativo: nos ayuda a preparar la visita y la propuesta. No cambia la estimación.</p>
             </div>
 
+            <fieldset class="field" id="field-acceso" hidden>
+              <legend>Acceso a la vivienda</legend>
+              <div class="pills" role="radiogroup" aria-label="Acceso a la vivienda">
+                <label><input type="radio" name="acceso" value="con-ascensor" checked /><span class="pill">Planta baja o piso con ascensor</span></label>
+                <label><input type="radio" name="acceso" value="sin-ascensor-baja" /><span class="pill">Sin ascensor, hasta 3ª planta</span></label>
+                <label><input type="radio" name="acceso" value="sin-ascensor-alta" /><span class="pill">Sin ascensor, 4ª planta o más</span></label>
+              </div>
+              <p class="hint">En reforma integral el acceso influye en subir materiales y bajar escombros.</p>
+            </fieldset>
+
+
             <fieldset class="field">
               <legend>Calidad de acabados</legend>
               <div class="pills" role="radiogroup" aria-label="Calidad de acabados">
@@ -678,7 +783,8 @@
                 <label><input type="radio" name="calidad" value="media" checked /><span class="pill">Media · equilibrada y duradera</span></label>
                 <label><input type="radio" name="calidad" value="alta" /><span class="pill">Alta · acabados superiores</span></label>
               </div>
-              <p class="hint">Elige el nivel de acabados que buscas, sin tarifa publicada: la estimación se ajusta después en visita según la ubicación, el estado de la vivienda y las calidades concretas. Sin IVA.</p>
+              <p class="desc-calidad" id="descCalidad"></p>
+              <p class="hint">La calidad define la categoría de todo lo que incluye tu reforma. Sin tarifa publicada: el precio se confirma en visita según el estado de la vivienda y los materiales concretos.</p>
             </fieldset>
 
             <fieldset class="field">
@@ -729,6 +835,12 @@
                 <p class="hint">Si lo indicas, ajustamos la estimación a tu ubicación concreta; si no, se calcula con la zona elegida arriba. Sin tarifa publicada por zona: el precio final se cierra tras visita y medición.</p>
               </div>
             </fieldset>
+
+            <div class="field">
+              <label for="alcance">Cuéntanos tu alcance concreto</label>
+              <textarea id="alcance" name="alcance" maxlength="2000" placeholder="Ej.: quiero tirar el tabique entre cocina y salón y mantener el suelo actual."></textarea>
+              <p class="hint">Describe qué quieres hacer, incluir o excluir. Tu presupuesto se cotiza sobre este alcance y se confirma en la visita.</p>
+            </div>
           </form>
 
         </div>
@@ -772,6 +884,24 @@
           </ul>
         </div>
       </div>
+    </div>
+  </section>
+
+
+  <!-- OTROS SERVICIOS -->
+  <section id="otros-servicios" aria-labelledby="otros-servicios-t" style="padding-top:1rem">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="over">Otros servicios</p>
+        <h2 id="otros-servicios-t">Reparaciones, rehabilitación y mantenimiento</h2>
+      </div>
+      <p style="color:var(--ink-2);max-width:70ch">Además de reformas de cocina, baños e integrales, atendemos trabajos menores como servicios complementarios.</p>
+      <div class="incl-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+        <div class="incl-box"><strong>Reparaciones</strong><p style="margin:.3rem 0 0;color:var(--ink-2)">Fugas, humedades, repasos y averías puntuales, con una idea preliminar del coste antes de la visita.</p></div>
+        <div class="incl-box"><strong>Rehabilitación</strong><p style="margin:.3rem 0 0;color:var(--ink-2)">Intervenciones parciales en vivienda y elementos comunes, con dirección técnica.</p></div>
+        <div class="incl-box"><strong>Mantenimiento</strong><p style="margin:.3rem 0 0;color:var(--ink-2)">Mantenimiento preventivo y correctivo de la vivienda, por actuación o por periodos.</p></div>
+      </div>
+      <p style="color:var(--ink-2);max-width:70ch;margin-top:1rem">En reformas pequeñas puedes elegir modalidad: llave en mano, o solo mano de obra y dirección si prefieres comprar tú los materiales con nuestra lista de compra cerrada. Escríbenos a <a href="mailto:info@alteraestudio.es">info@alteraestudio.es</a> o por WhatsApp al <a href="https://wa.me/34614718804">614 718 804</a>.</p>
     </div>
   </section>
 
@@ -870,7 +1000,7 @@
       </details>
       <details>
         <summary>¿La estimación de VALORA <span class="by-altera">by Altera Estudio</span> es un presupuesto?</summary>
-        <p>No. Es una estimación preliminar y no vinculante, generada a partir de los datos que introduces (superficie, tipo de reforma, baños, calidad, antigüedad de la finca y ubicación) y ajustada al diseño preliminar. La recibes por email al enviar el formulario, detallada por partidas y sin importes mostrados en la web. Te contactaremos en breve. El presupuesto definitivo y el plazo de obra definitivo solo se fijan con el diseño final, tras la visita y la medición de la vivienda.</p>
+        <p>No. Es una estimación preliminar y no vinculante, generada a partir de los datos que introduces (superficie, tipo de reforma, baños, calidad, antigüedad de la finca y ubicación) y ajustada al diseño preliminar. La recibes por email al enviar el formulario, con un número cerrado y sus condiciones, y sin importes mostrados en la web. El presupuesto abierto partida a partida se entrega en la propuesta tras la visita. Te contactaremos en breve. El presupuesto definitivo y el plazo de obra definitivo solo se fijan con el diseño final, tras la visita y la medición de la vivienda.</p>
       </details>
       <details>
         <summary>¿Cuánto dura una reforma integral?</summary>
@@ -970,6 +1100,94 @@
   var ZONA_FACTOR = { norte:1.00, centro:1.05, area:0.97, fuera:1.00 };
   var ZONA_LABEL = { norte:"Norte de Madrid", centro:"Madrid centro y resto de la capital", area:"Área metropolitana", fuera:"Fuera de Madrid" };
   var CP_FACTOR = { "28046":1.05, "28760":1.05, "28100":1.05, "28004":1.10, "28001":1.10, "28006":1.10, "28014":1.10, "28010":1.10, "28015":1.10 };
+  // Motor de parciales con número único (12/12/2026): precios unitarios
+  // llave en mano sin IVA del estudio por partidas 11/12/2026. La integral
+  // sigue en rango con RANGES. Imprevistos: reserva aparte, no sumada.
+  var COCINA_BASE = { basica:9500, media:13800, alta:20500 };
+  var BANO_BASE = { basica:5900, media:8100, alta:12800 };
+  var BANO_ADICIONAL = { basica:5200, media:7300, alta:11700 };
+  var BANO_TIPO_FACTOR = { aseo:0.45, ducha:1.00, banera:1.05, personalizado:1.00 };
+  var BANO_TIPO_LABEL = { aseo:"Aseo de cortesía", ducha:"Baño con ducha", banera:"Baño con bañera", personalizado:"Baño personalizado" };
+  var BANO_MOVER_DESAGUES = 850, BANO_REMOCION = 600;
+  var BANO_EXTRA_PRECIO = { "suelo-radiante":600, "toallero-electrico":300 };
+  var BANO_EXTRA_LABEL = { "suelo-radiante":"Suelo radiante eléctrico", "toallero-electrico":"Toallero eléctrico" };
+  var DESCUENTO_COMBO = { basica:500, media:600, alta:750 };
+  var COCINA_TAMANO = { pequena:{basica:8100,media:11700,alta:17300,m2:6}, mediana:{basica:9500,media:13800,alta:20500,m2:10}, grande:{basica:11300,media:16600,alta:24800,m2:15}, "muy-grande":null };
+  var COCINA_TAMANO_LABEL = { pequena:"Pequeña (unos 6 m²)", mediana:"Mediana (6 a 15 m²)", grande:"Grande (15 a 25 m²)", "muy-grande":"Muy grande (más de 25 m²)" };
+  var FACTOR_MUY_GRANDE = 1.40;
+  var ACABADO_PCT = { mate:0, lacado:0.025, madera:0.04 };
+  var ACABADO_LABEL = { mate:"Mate", lacado:"Lacado", madera:"Madera" };
+  var ENCIMERA_PCT = { laminada:0, cuarzo:0.03, granito:0.045, porcelanica:0.06 };
+  var ENCIMERA_LABEL = { laminada:"Laminada", cuarzo:"Cuarzo", granito:"Granito", porcelanica:"Porcelánica" };
+  var REFERENCIA_NIVEL = { basica:{acabado:"mate",encimera:"laminada"}, media:{acabado:"mate",encimera:"cuarzo"}, alta:{acabado:"lacado",encimera:"porcelanica"} };
+  var ANTIGUEDAD_FACTOR_PARCIAL = { "pre1950":1.06, "1950-1979":1.04, "1980-1999":1.02, "2000-2014":1.01, "2015+":1.00 };
+  var ACCESO_FACTOR = { "con-ascensor":1.00, "sin-ascensor-baja":1.08, "sin-ascensor-alta":1.15 };
+  var ACCESO_LABEL = { "con-ascensor":"Planta baja o piso con ascensor", "sin-ascensor-baja":"Sin ascensor, hasta 3ª planta", "sin-ascensor-alta":"Sin ascensor, 4ª planta o más" };
+  var DESC_BANO = {
+    basica:"Baño completo en calidad básica: inodoro al suelo, lavabo con encimera y mueble económicos, grifería estándar, plato de ducha y mampara sencilla, espejo simple y alicatado en zona de agua. Incluye remoción del baño existente y eliminación de escombros.",
+    media:"Baño completo en calidad media: inodoro al suelo o suspendido según instalación, lavabo con encimera y mueble de gama media, grifería monomando de marca reconocida, plato de ducha y mampara, espejo con luz y porcelánico en suelo y paredes. Incluye remoción del baño existente y eliminación de escombros.",
+    alta:"Baño completo en calidad alta: inodoro suspendido, lavabo con encimera y mueble de gama alta, grifería termostática, plato de ducha y mampara a medida, espejo con luz y desempañante y porcelánico de gran formato. Incluye remoción del baño existente y eliminación de escombros."
+  };
+  var DESC_COCINA = {
+    basica:"Cocina completa en calidad básica: muebles, encimera y electrodomésticos económicos, fregadero y grifo estándar, alicatado de frente y suelo nuevo. Incluye remoción de la cocina existente y eliminación de escombros.",
+    media:"Cocina completa en calidad media: muebles y encimera de gama media, electrodomésticos de marca reconocida, fregadero y grifo monomando, alicatado de frente y suelo nuevo. Incluye remoción de la cocina existente y eliminación de escombros.",
+    alta:"Cocina completa en calidad alta: muebles y encimera de gama alta, electrodomésticos superiores, fregadero y grifo de gama alta, revestimientos y suelo de gran formato. Incluye remoción de la cocina existente y eliminación de escombros."
+  };
+  var DESC_INTEGRAL = {
+    basica:"Reforma integral en calidad básica: acabados esenciales y funcionales en toda la vivienda, cocina y baños completos de gama económica. Incluye demoliciones y gestión de residuos.",
+    media:"Reforma integral en calidad media: acabados equilibrados y duraderos en toda la vivienda, cocina y baños completos de gama media. Incluye demoliciones y gestión de residuos.",
+    alta:"Reforma integral en calidad alta: acabados superiores en toda la vivienda, cocina y baños completos de gama alta. Incluye demoliciones y gestión de residuos."
+  };
+  function ajusteCocinaPct(calidad, acabado, encimera){
+    var ref = REFERENCIA_NIVEL[calidad];
+    var bruto = (ACABADO_PCT[acabado]-ACABADO_PCT[ref.acabado]) + (ENCIMERA_PCT[encimera]-ENCIMERA_PCT[ref.encimera]);
+    return Math.max(-0.06, Math.min(0.06, bruto));
+  }
+  function precioBloqueBano(calidad, bloque, esPrimero){
+    var cantidad = Math.min(3, Math.max(1, bloque.cantidad|0 || 1));
+    var fTipo = BANO_TIPO_FACTOR[bloque.tipo] != null ? BANO_TIPO_FACTOR[bloque.tipo] : 1;
+    var ajuste = 0;
+    (bloque.extras || []).forEach(function(e){ if(BANO_EXTRA_PRECIO[e]) ajuste += BANO_EXTRA_PRECIO[e]; });
+    if(bloque.remocion === false) ajuste -= BANO_REMOCION;
+    var total = 0;
+    for(var i=0;i<cantidad;i++){
+      var base = (esPrimero && i===0) ? BANO_BASE[calidad] : BANO_ADICIONAL[calidad];
+      total += base*fTipo + ajuste;
+    }
+    if(bloque.distribucion === "cambiar") total += BANO_MOVER_DESAGUES*cantidad;
+    return total;
+  }
+  function ivaBanoRate(calidad, uso){
+    if(uso==="alquiler-temporada" || uso==="vender" || calidad==="alta") return 0.21;
+    return 0.10;
+  }
+  // Número único de parcial. Devuelve total sin IVA redondeado a la centena,
+  // total con IVA por componentes (cocina 21 %, baño según calidad/uso) y
+  // reserva de imprevistos sugerida aparte, no incluida en la cifra.
+  function calcularParcialValora(e){
+    var cocina = 0;
+    if(e.tipo==="cocina" || e.tipo==="cocina-banos"){
+      var tabla = COCINA_TAMANO[e.cocinaTamano];
+      var baseTamano = tabla ? tabla[e.calidad] : COCINA_BASE[e.calidad]*FACTOR_MUY_GRANDE;
+      cocina = baseTamano * (1 + ajusteCocinaPct(e.calidad, e.cocinaAcabado, e.cocinaEncimera));
+    }
+    var banosTotal = 0;
+    (e.banosConfig || []).forEach(function(b, i){ banosTotal += precioBloqueBano(e.calidad, b, i===0); });
+    var descuento = e.tipo==="cocina-banos" ? DESCUENTO_COMBO[e.calidad] : 0;
+    var subtotal = cocina + banosTotal - descuento;
+    var factor = e.fAntParcial * e.fZona;
+    var totalSinIva = Math.round(subtotal*factor/100)*100;
+    var cocinaSinIva = 0, banosSinIva = 0;
+    if(subtotal > 0 && (cocina+banosTotal) > 0){
+      cocinaSinIva = Math.round((cocina - descuento*(cocina/(cocina+banosTotal)))*factor);
+      banosSinIva = Math.round((banosTotal - descuento*(banosTotal/(cocina+banosTotal)))*factor);
+      var residuo = totalSinIva - cocinaSinIva - banosSinIva;
+      if(cocina > 0) cocinaSinIva += residuo; else banosSinIva += residuo;
+    }
+    var totalConIva = Math.round(cocinaSinIva*1.21 + banosSinIva*(1+ivaBanoRate(e.calidad, e.uso)));
+    var reserva = Math.round(totalSinIva * e.imp);
+    return { totalSinIva:totalSinIva, totalConIva:totalConIva, cocinaSinIva:cocinaSinIva, banosSinIva:banosSinIva, reserva:reserva };
+  }
   var TIPO_LABEL = { "integral":"Reforma integral", "cocina-banos":"Cocina y baños", "cocina":"Solo cocina", "bano":"Solo baño" };
   var INICIO_LABEL = { "lo-antes":"Lo antes posible", "1-mes":"En 1 mes", "2-3-meses":"En 2-3 meses", "4-6-meses":"En 4-6 meses", "mas-6-meses":"Más de 6 meses", "solo-informo":"Solo me estoy informando" };
   var USO_LABEL = { "vivir":"Para vivir en ella", "alquiler-habitual":"Para alquilarla como vivienda habitual", "alquiler-temporada":"Para alquilarla por temporadas o turismo", "vender":"Para venderla" };
@@ -1039,46 +1257,74 @@
   // m² afectados, la parcial usa m² afectados × €/m² × 3,5, calibrado para
   // que el nivel quede casi igual que con el scopeFactor anterior
   // (ej. solo cocina, 110 m², media: antes 20.625 €; 10 m² × 625 × 3,5 = 21.875 €).
-  var COCINA_ASUMIDA = 10, BANO_ASUMIDO = 5, FACTOR_PARCIAL = 3.5;
+  var last = null;
+  function leerBanosConfig(){
+    var bloques = [];
+    document.querySelectorAll("#listaBanos .bloque-bano").forEach(function(b){
+      var tipoEl = b.querySelector(".bano-tipo:checked");
+      var distEl = b.querySelector(".bano-distribucion:checked");
+      var extras = [];
+      b.querySelectorAll(".bano-extra:checked").forEach(function(x){ extras.push(x.value); });
+      bloques.push({
+        cantidad: parseInt(b.querySelector(".bano-cantidad").value,10) || 1,
+        tipo: tipoEl ? tipoEl.value : "ducha",
+        distribucion: distEl ? distEl.value : "mantener",
+        extras: extras,
+        remocion: b.querySelector(".bano-remocion").checked,
+        descripcion: (b.querySelector(".bano-descripcion").value || "").trim()
+      });
+    });
+    return bloques;
+  }
+  function detalleBanosTexto(config){
+    return config.map(function(b, i){
+      var t = "Baño " + (i+1) + ": " + b.cantidad + (b.cantidad===1 ? " unidad" : " unidades") + ", " + (BANO_TIPO_LABEL[b.tipo] || b.tipo)
+        + ", distribución " + (b.distribucion==="cambiar" ? "a cambiar (mover piezas)" : "se mantiene")
+        + (b.extras.length ? ", extras: " + b.extras.map(function(e){ return BANO_EXTRA_LABEL[e] || e; }).join(", ") : "")
+        + ", remoción " + (b.remocion ? "incluida" : "no incluida")
+        + (b.descripcion ? ". Descripción: " + b.descripcion : "");
+      return t;
+    }).join(" | ");
+  }
   function updateFields(){
     var tipo = document.querySelector('input[name="tipo"]:checked').value;
-    var fViv = document.getElementById("field-m2-vivienda");
-    var m2El = document.getElementById("m2");
-    var fInt = document.getElementById("field-m2-interior");
-    var fTer = document.getElementById("field-m2-terraza");
-    var fBan = document.getElementById("field-banos");
-    var fDor = document.getElementById("field-dormitorios");
     var esIntegral = tipo === "integral";
-    var hayBano = tipo === "integral" || tipo === "cocina-banos" || tipo === "bano";
-    fViv.hidden = !esIntegral;
-    fInt.hidden = !esIntegral;
-    fTer.hidden = !esIntegral;
+    var hayCocina = tipo === "cocina" || tipo === "cocina-banos";
+    var hayBano = tipo === "cocina-banos" || tipo === "bano";
+    document.getElementById("field-m2-vivienda").hidden = !esIntegral;
+    document.getElementById("field-m2-interior").hidden = !esIntegral;
+    document.getElementById("field-m2-terraza").hidden = !esIntegral;
+    document.getElementById("field-banos").hidden = !esIntegral; // select solo en integral; en parciales manda el configurador
+    document.getElementById("field-dormitorios").hidden = !esIntegral;
+    document.getElementById("field-acceso").hidden = !esIntegral; // acceso solo en integral
+    document.getElementById("campos-cocina").hidden = !hayCocina;
+    document.getElementById("campos-bano").hidden = !hayBano;
     var mIntEl = document.getElementById("m2Interior");
     mIntEl.required = esIntegral;
-    m2El.readOnly = true;
-    if(!esIntegral){ m2El.value = ""; mIntEl.value = ""; document.getElementById("m2Terraza").value = ""; }
-    fBan.hidden = !hayBano; // solo cocina: sin número de baños ni referencia a baños
-    fDor.hidden = !esIntegral; // dormitorios solo en integral; en parciales no se pregunta
+    document.getElementById("m2").readOnly = true;
+    if(!esIntegral){ document.getElementById("m2").value = ""; mIntEl.value = ""; document.getElementById("m2Terraza").value = ""; }
   }
-  var last = null;
+  function syncDescCalidad(){
+    var tipo = document.querySelector('input[name="tipo"]:checked').value;
+    var calidad = document.querySelector('input[name="calidad"]:checked').value;
+    var desc = document.getElementById("descCalidad");
+    if(!desc) return;
+    var partes = [];
+    if(tipo==="cocina" || tipo==="cocina-banos") partes.push(DESC_COCINA[calidad]);
+    if(tipo==="bano" || tipo==="cocina-banos") partes.push(DESC_BANO[calidad]);
+    if(tipo==="integral") partes.push(DESC_INTEGRAL[calidad]);
+    desc.textContent = partes.join(" ");
+  }
   function calc(){
     var tipo = document.querySelector('input[name="tipo"]:checked').value;
     var calidad = document.querySelector('input[name="calidad"]:checked').value;
-    var banosSel = parseInt(document.getElementById("banos").value,10) || 1;
-    var banos = tipo === "cocina" ? 0 : banosSel; // solo cocina: no interviene ningún baño
-    var dormSel = parseInt(document.getElementById("dormitorios").value,10) || 2;
-    var dormitorios = tipo === "integral" ? dormSel : null; // solo en integral, orientativo: no cambia la estimación
     var antiguedad = document.querySelector('input[name="antiguedad"]:checked').value;
     var zona = document.querySelector('input[name="zona"]:checked').value;
     var inicioEl = document.querySelector('input[name="inicio"]:checked');
     var inicio = inicioEl ? inicioEl.value : "2-3-meses";
     var usoEl = document.querySelector('input[name="uso"]:checked');
-    // El uso se pregunta siempre: también una cocina o un baño se pueden
-    // reformar para mejorar el alquiler, no solo para uso propio
     var uso = usoEl ? usoEl.value : "vivir";
     var ivaRate = USO_IVA[uso] || 0.10;
-    var ivaLine = document.getElementById("ivaLine");
-    if (ivaLine) ivaLine.textContent = "IVA: " + Math.round(ivaRate*100) + " % (de manera tentativa).";
     var cpRaw = document.getElementById("cp").value.replace(/\D/g,"");
     var cpValido = /^[0-9]{5}$/.test(cpRaw);
     var range = RANGES[calidad];
@@ -1086,8 +1332,17 @@
     var fZona = ZONA_FACTOR[zona] || 1;
     if(cpValido && CP_FACTOR.hasOwnProperty(cpRaw)) fZona = CP_FACTOR[cpRaw];
     var imp = (antiguedad==="pre1950" || antiguedad==="1950-1979") ? 0.15 : 0.10;
-    var m2 = null, m2Interior = null, m2Terraza = null, m2Cocina = null, cocinaAsumida = false, banosM2 = [], afectada = 0, obraLow, obraHigh, supAsumidas = "";
+    var alcance = (document.getElementById("alcance").value || "").trim();
+    syncDescCalidad();
+    var m2 = null, m2Interior = null, m2Terraza = null, afectada = 0, supAsumidas = "";
+    var banos = 0, dormitorios = null, acceso = null;
+    var cocinaCfg = null, banosConfig = [], detalleBanos = "", ficha = "";
+    var totLow, totHigh, totalSinIva = null, totalConIva = null, reserva = null, cocinaSinIva = 0, banosSinIva = 0;
     if(tipo === "integral"){
+      banos = parseInt(document.getElementById("banos").value,10) || 1;
+      dormitorios = parseInt(document.getElementById("dormitorios").value,10) || 2;
+      var accesoEl = document.querySelector('input[name="acceso"]:checked');
+      acceso = accesoEl ? accesoEl.value : "con-ascensor";
       var mInt = parseFloat(document.getElementById("m2Interior").value);
       if(!isFinite(mInt) || mInt<10) mInt = 10;
       var mTer = parseFloat(document.getElementById("m2Terraza").value);
@@ -1097,35 +1352,103 @@
       document.getElementById("m2").value = m2;
       if(m2<15) m2 = 15;
       if(m2>400) m2 = 400;
-      var f = scopeFactor(tipo, banos);
-      obraLow = m2*range[0]*f*fAnt*fZona; obraHigh = m2*range[1]*f*fAnt*fZona;
+      var f = scopeFactor(tipo, banos) * (ACCESO_FACTOR[acceso] || 1);
+      var obraLow = m2*range[0]*f*fAnt*fZona, obraHigh = m2*range[1]*f*fAnt*fZona;
       afectada = m2;
+      totLow = obraLow*(1+imp); totHigh = obraHigh*(1+imp);
+      ficha = "AE-INTEGRAL-" + calidad.toUpperCase() + "-01";
     } else {
-      // Parcial: superficies siempre asumidas, no se piden al cliente.
-      var partesAsumidas = [];
-      if(tipo === "cocina-banos" || tipo === "cocina"){
-        m2Cocina = COCINA_ASUMIDA; cocinaAsumida = true; afectada += m2Cocina;
-        partesAsumidas.push("Cocina: " + m2Cocina + " m² (asumida)");
+      if(tipo === "cocina" || tipo === "cocina-banos"){
+        cocinaCfg = {
+          tamano: document.querySelector('input[name="cocina_tamano"]:checked').value,
+          acabado: document.querySelector('input[name="cocina_acabado"]:checked').value,
+          encimera: document.querySelector('input[name="cocina_encimera"]:checked').value,
+          descripcion: (document.getElementById("cocinaPersonalizada").value || "").trim()
+        };
+        afectada += COCINA_TAMANO[cocinaCfg.tamano] ? COCINA_TAMANO[cocinaCfg.tamano].m2 : 25;
+        ficha = "AE-COCINA-" + calidad.toUpperCase() + "-01";
       }
-      if(tipo === "cocina-banos" || tipo === "bano"){
-        for(var i=1;i<=banos;i++){
-          banosM2.push({bano: i, m2: BANO_ASUMIDO, asumida: true});
-          afectada += BANO_ASUMIDO;
-          partesAsumidas.push("Baño " + i + ": " + BANO_ASUMIDO + " m² (asumido)");
-        }
+      if(tipo === "bano" || tipo === "cocina-banos"){
+        banosConfig = leerBanosConfig();
+        banos = banosConfig.reduce(function(s2,b){ return s2 + b.cantidad; }, 0);
+        afectada += banos * 5;
+        detalleBanos = detalleBanosTexto(banosConfig);
+        ficha = (ficha ? ficha + " + " : "") + "AE-BANO-" + calidad.toUpperCase() + "-01";
       }
-      supAsumidas = partesAsumidas.join("; ");
-      obraLow = afectada*range[0]*FACTOR_PARCIAL*fAnt*fZona;
-      obraHigh = afectada*range[1]*FACTOR_PARCIAL*fAnt*fZona;
+      var r = calcularParcialValora({
+        tipo: tipo, calidad: calidad, uso: uso, imp: imp,
+        cocinaTamano: cocinaCfg ? cocinaCfg.tamano : "mediana",
+        cocinaAcabado: cocinaCfg ? cocinaCfg.acabado : "mate",
+        cocinaEncimera: cocinaCfg ? cocinaCfg.encimera : "cuarzo",
+        banosConfig: banosConfig,
+        fAntParcial: ANTIGUEDAD_FACTOR_PARCIAL[antiguedad] || 1,
+        fZona: fZona
+      });
+      totalSinIva = r.totalSinIva; totalConIva = r.totalConIva; reserva = r.reserva;
+      cocinaSinIva = r.cocinaSinIva; banosSinIva = r.banosSinIva;
+      totLow = totalSinIva; totHigh = totalSinIva;
+      supAsumidas = "Superficies de referencia según configuración declarada; se confirman en visita y medición.";
     }
-    var totLow = obraLow*(1+imp), totHigh = obraHigh*(1+imp);
+    var ivaLine = document.getElementById("ivaLine");
+    if(ivaLine){
+      if(tipo === "integral"){
+        ivaLine.textContent = "IVA: " + Math.round(ivaRate*100) + " % (de manera tentativa).";
+      } else if(tipo === "cocina"){
+        ivaLine.textContent = "IVA: 21 % estimado en cocina llave en mano (de manera tentativa).";
+      } else if(tipo === "bano"){
+        ivaLine.textContent = "IVA: " + Math.round(ivaBanoRate(calidad, uso)*100) + " % (de manera tentativa).";
+      } else {
+        ivaLine.textContent = "IVA estimado por componentes: cocina 21 %, baño " + Math.round(ivaBanoRate(calidad, uso)*100) + " % (de manera tentativa).";
+      }
+    }
     // La estimación se calcula internamente pero NUNCA se muestra en pantalla:
-    // el usuario la recibe solo en el PDF detallado por partidas enviado por email.
-    last = { m2:m2, m2Interior:m2Interior, m2Terraza:m2Terraza, m2Cocina:m2Cocina, cocinaAsumida:cocinaAsumida, banosM2:banosM2, afectada:afectada, supAsumidas:supAsumidas, tipo:tipo, calidad:calidad, banos:banos, dormitorios:dormitorios, antiguedad:antiguedad, zona:zona, inicio:inicio, uso:uso, ivaRate:ivaRate, cp:(cpValido ? cpRaw : ""), totLow:totLow, totHigh:totHigh, plazo:plazo(tipo, m2 || afectada), chapters:CHAPTERS[tipo] };
+    // el cliente la recibe solo en el PDF enviado por email.
+    last = { m2:m2, m2Interior:m2Interior, m2Terraza:m2Terraza, afectada:afectada, supAsumidas:supAsumidas,
+      tipo:tipo, calidad:calidad, banos:banos, dormitorios:dormitorios, acceso:acceso,
+      cocinaCfg:cocinaCfg, banosConfig:banosConfig, detalleBanos:detalleBanos, alcance:alcance, ficha:ficha,
+      antiguedad:antiguedad, zona:zona, inicio:inicio, uso:uso, ivaRate:ivaRate,
+      cp:(cpValido ? cpRaw : ""), totLow:totLow, totHigh:totHigh,
+      totalSinIva:totalSinIva, totalConIva:totalConIva, reserva:reserva,
+      cocinaSinIva:cocinaSinIva, banosSinIva:banosSinIva,
+      plazo:plazo(tipo, m2 || afectada), chapters:CHAPTERS[tipo] };
   }
-  document.getElementById("calcForm").addEventListener("input", calc);
-  document.getElementById("calcForm").addEventListener("change", function(){ updateFields(); calc(); });
-  document.getElementById("calcForm").addEventListener("submit", function(e){ e.preventDefault(); calc(); });
+  // Configurador de baños: bloques activables, cada uno con cantidad de
+  // iguales y sus características. Solo se cotiza lo activado.
+  (function initBanos(){
+    var lista = document.getElementById("listaBanos");
+    var plantilla = document.getElementById("plantillaBano");
+    var btnAnadir = document.getElementById("anadirBano");
+    if(!lista || !plantilla || !btnAnadir) return;
+    function renumerar(){
+      var bloques = lista.querySelectorAll(".bloque-bano");
+      bloques.forEach(function(b, i){
+        b.querySelector(".titulo-bano").textContent = "Baño " + (i+1);
+        b.querySelector(".btn-quitar").hidden = bloques.length === 1;
+        b.querySelectorAll(".bano-tipo").forEach(function(r){ r.name = "bano-tipo-" + i; });
+        b.querySelectorAll(".bano-distribucion").forEach(function(r){ r.name = "bano-distribucion-" + i; });
+      });
+      btnAnadir.hidden = bloques.length >= 3;
+    }
+    function anadirBano(){
+      if(lista.querySelectorAll(".bloque-bano").length >= 3) return;
+      lista.appendChild(plantilla.content.cloneNode(true));
+      renumerar();
+    }
+    btnAnadir.addEventListener("click", anadirBano);
+    lista.addEventListener("click", function(e){
+      if(e.target.classList.contains("btn-quitar")){
+        e.target.closest(".bloque-bano").remove();
+        renumerar(); calc();
+      }
+    });
+    lista.addEventListener("change", function(e){
+      if(e.target.classList.contains("bano-tipo")){
+        var bloque = e.target.closest(".bloque-bano");
+        bloque.querySelector(".bano-personalizado").hidden = e.target.value !== "personalizado";
+      }
+    });
+    anadirBano();
+  })();
   updateFields(); calc();
 
   function showToast(){
@@ -1222,7 +1545,9 @@
       doc.text("PRESUPUESTO PRELIMINAR DE REFORMA", L, y+6, {charSpace:0.6});
       doc.setFont("helvetica","bold"); doc.setFontSize(15); doc.setTextColor(INK[0],INK[1],INK[2]);
       y += 14;
-      doc.text(TIPO_LABEL[last.tipo] + " · " + (last.m2 || last.afectada) + " m² · Calidad " + CALIDAD_LABEL[last.calidad], L, y);
+      doc.text(last.tipo === "integral"
+        ? TIPO_LABEL[last.tipo] + " · " + last.m2 + " m² · Calidad " + CALIDAD_LABEL[last.calidad]
+        : TIPO_LABEL[last.tipo] + " · Calidad " + CALIDAD_LABEL[last.calidad], L, y);
       doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
       y += 5.5;
       doc.text("Estimación generada a partir de los datos facilitados en la web · " + fecha, L, y);
@@ -1237,13 +1562,18 @@
         y = kv(y, "Superficie de terraza", (last.m2Terraza != null ? last.m2Terraza : "—") + " m²");
         y = kv(y, "Superficie total", last.m2 + " m² (interior + terraza)");
       } else {
-        y = kv(y, "Superficie afectada", last.afectada + " m²");
-        y = kv(y, "Superficies asumidas", last.supAsumidas || "—");
+        if(last.cocinaCfg){
+          y = kv(y, "Cocina", COCINA_TAMANO_LABEL[last.cocinaCfg.tamano] + " · muebles " + ACABADO_LABEL[last.cocinaCfg.acabado].toLowerCase() + " · encimera de " + ENCIMERA_LABEL[last.cocinaCfg.encimera].toLowerCase());
+          if(last.cocinaCfg.descripcion) y = kv(y, "Cocina personalizada", last.cocinaCfg.descripcion);
+        }
+        if(last.detalleBanos) y = kv(y, "Baños configurados", last.detalleBanos);
+        if(last.alcance) y = kv(y, "Tu alcance concreto", last.alcance);
       }
       y = kv(y, "Calidad de acabados", CALIDAD_LABEL[last.calidad]);
-      y = kv(y, "Baños", last.tipo === "cocina" ? "— (no aplica, solo cocina)" : String(last.banos));
       if(last.tipo === "integral"){
+        y = kv(y, "Baños", String(last.banos));
         y = kv(y, "Dormitorios", last.dormitorios != null ? String(last.dormitorios) : "—");
+        y = kv(y, "Acceso a la vivienda", ACCESO_LABEL[last.acceso] || "—");
       }
       y = kv(y, "Antigüedad de la finca", ANTIGUEDAD_LABEL[last.antiguedad]);
       y = kv(y, "Ubicación", ZONA_LABEL[last.zona]);
@@ -1255,13 +1585,23 @@
       doc.setFillColor(INK[0],INK[1],INK[2]); doc.rect(L, y, W, boxH, "F");
       doc.setTextColor(255,255,255);
       doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
-      doc.text("ESTIMACIÓN PRELIMINAR — TOTAL SIN IVA", L+5, y+6, {charSpace:0.4});
-      doc.setFont("helvetica","bold"); doc.setFontSize(20);
-      doc.text(eur(totLow) + "  –  " + eur(totHigh), L+5, y+15);
-      doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
-      var ivaPct = Math.round((last.ivaRate||0.10)*100);
-      var ivaNota = ivaPct===10 ? " (de manera tentativa; se tendrán que cumplir ciertas condiciones)" : " (de manera tentativa)";
-      doc.text("Con IVA (" + ivaPct + " %" + ivaNota + "): " + eur(Math.round(last.totLow*(1+(last.ivaRate||0.10)))) + " – " + eur(Math.round(last.totHigh*(1+(last.ivaRate||0.10)))), L+5, y+21.5);
+      if(last.tipo === "integral"){
+        var ivaPctI = Math.round((last.ivaRate||0.10)*100);
+        doc.text("ESTIMACIÓN PRELIMINAR — TOTAL CON IVA ESTIMADO (" + ivaPctI + " % TENTATIVO)", L+5, y+6, {charSpace:0.4});
+        doc.setFont("helvetica","bold"); doc.setFontSize(20);
+        doc.text(eur(Math.round(last.totLow*(1+(last.ivaRate||0.10)))) + "  –  " + eur(Math.round(last.totHigh*(1+(last.ivaRate||0.10)))), L+5, y+15);
+        doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
+        doc.text("Sin IVA: " + eur(totLow) + " – " + eur(totHigh) + ". El IVA reducido exige cumplir ciertas condiciones; se confirma en la propuesta.", L+5, y+21.5);
+      } else {
+        doc.text("PRESUPUESTO PRELIMINAR — TOTAL CON IVA ESTIMADO", L+5, y+6, {charSpace:0.4});
+        doc.setFont("helvetica","bold"); doc.setFontSize(22);
+        doc.text(eur(last.totalConIva), L+5, y+15.5);
+        doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
+        var ivaTxt = last.tipo === "cocina" ? "IVA estimado 21 % en cocina llave en mano (tentativo)."
+          : last.tipo === "bano" ? "IVA estimado " + Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " % (tentativo; el reducido exige cumplir ciertas condiciones)."
+          : "IVA estimado por componentes: cocina 21 %, baño " + Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " % (tentativo).";
+        doc.text(eur(last.totalSinIva) + " sin IVA. " + ivaTxt, L+5, y+22);
+      }
       y += boxH + 5;
       if(last.tipo === "integral"){
         y = section(y, "DESGLOSE ORIENTATIVO POR CAPÍTULOS");
@@ -1302,27 +1642,45 @@
         doc.text(note, L, y);
         y += note.length*3.8;
       } else {
-        y = section(y, "PARTIDAS INCLUIDAS");
+        y = section(y, "QUÉ INCLUYE, EN TU CALIDAD ELEGIDA");
+        var descPartes = [];
+        if(last.cocinaCfg) descPartes.push(DESC_COCINA[last.calidad]);
+        if(last.banosConfig && last.banosConfig.length) descPartes.push(DESC_BANO[last.calidad]);
         doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(INK[0],INK[1],INK[2]);
-        last.chapters.forEach(function(c, i){
-          var lines = doc.splitTextToSize((i+1) + ". " + c, W);
-          doc.text(lines, L, y); y += lines.length*5;
+        descPartes.forEach(function(d){
+          var lines = doc.splitTextToSize(d, W);
+          doc.text(lines, L, y); y += lines.length*5 + 2;
         });
+        y = section(y+2, "CONDICIONES DE ESTE PRECIO");
+        y = bullets(y, [
+          "Precio preliminar según lo que has configurado" + (last.alcance ? " y el alcance que nos has contado" : "") + ". El precio cerrado se confirma tras visita técnica y medición, sin compromiso.",
+          "Se ha considerado el transporte vertical de materiales y escombros utilizando el ascensor o montacargas de la finca. Si fueran necesarios otros medios, no están considerados y se evaluarán en la visita.",
+          "No incluye licencias ni tasas municipales, mobiliario suelto ni decoración, ni trabajos derivados de patologías ocultas que puedan aparecer al demoler.",
+          "Reserva sugerida para imprevistos: " + eur(last.reserva) + " sin IVA, no incluida en la cifra anterior."
+        ]);
       }
       // ---------- Página 2 ----------
       doc.addPage(); bg();
       y = 16;
       y = section(y, "QUÉ INCLUYE ESTA ESTIMACIÓN");
-      y = bullets(y, [
+      y = bullets(y, last.tipo === "integral" ? [
         "Proyecto de arquitectura y dirección facultativa",
         "Dirección de obra propia",
         "Certificaciones por avance de obra"
+      ] : [
+        "Dirección de obra propia y coordinación de gremios",
+        "Remoción de lo existente y eliminación de escombros, según lo configurado",
+        "Certificaciones por avance de obra"
       ]);
       y = section(y+4, "QUÉ NO INCLUYE");
-      y = bullets(y, [
+      y = bullets(y, last.tipo === "integral" ? [
         "Licencias y tasas municipales",
         "Mobiliario y electrodomésticos",
         "Boletines de instalaciones"
+      ] : [
+        "Licencias ni tasas municipales",
+        "Mobiliario suelto ni decoración",
+        "Trabajos derivados de patologías ocultas que puedan aparecer al demoler"
       ]);
       y += 4;
       var callH = 16;
@@ -1336,7 +1694,7 @@
       y = section(y, "CÓMO SEGUIMOS");
       y = bullets(y, [
         "Fase 1 — Diseño preliminar: esta estimación orientativa y una primera propuesta de distribución y diseño.",
-        "Fase 2 — Diseño final: tras la visita, la medición y sus decisiones sobre distribución, materiales y acabados, presupuesto definitivo por partidas con precio cerrado y plazo acordado por contrato."
+        "Fase 2 — Reunión y visita gratuita: cerramos alcance, materiales y precio definitivo, con presupuesto abierto partida a partida y plazo acordado por contrato."
       ]);
       y += 4;
       var disc = doc.splitTextToSize("Estimación preliminar, orientativa y no vinculante. El presupuesto definitivo, con precio cerrado y plazo acordado por contrato, se fija tras la visita, la medición y el diseño final. Los importes pueden variar según el estado real de la vivienda, las mediciones y los materiales y acabados elegidos.", W-10);
@@ -1379,7 +1737,16 @@
     if(!nombre || !email || !telefono || !last) return;
     var comerciales = document.getElementById("privMarketing").checked;
     if(btn){ btn.disabled = true; btn.textContent = "Enviando…"; }
-    var rango = fmt.format(Math.round(last.totLow)) + " – " + fmt.format(Math.round(last.totHigh));
+    var rango = last.tipo === "integral"
+      ? fmt.format(Math.round(last.totLow)) + " – " + fmt.format(Math.round(last.totHigh))
+      : fmt.format(last.totalSinIva);
+    var detalleCocina = last.cocinaCfg
+      ? COCINA_TAMANO_LABEL[last.cocinaCfg.tamano] + " · muebles " + ACABADO_LABEL[last.cocinaCfg.acabado] + " · encimera " + ENCIMERA_LABEL[last.cocinaCfg.encimera] + (last.cocinaCfg.descripcion ? " · Personalizada: " + last.cocinaCfg.descripcion : "")
+      : "—";
+    var ivaDetalle = last.tipo === "integral" ? Math.round((last.ivaRate||0.10)*100) + " %"
+      : last.tipo === "cocina" ? "21 % (cocina)"
+      : last.tipo === "bano" ? Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " % (baño)"
+      : "Cocina 21 % · Baño " + Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " %";
     var payload = {
       _subject: "Nueva solicitud VALORA — " + nombre + " — presupuesto preliminar",
       // Formspree Free: sin autorespuesta. La estimación llega por email
@@ -1392,7 +1759,13 @@
       superficie_afectada_m2: last.afectada,
       superficies_asumidas: last.supAsumidas || "—",
       uso: USO_LABEL[last.uso] || "—",
-      iva_tentativo: Math.round((last.ivaRate||0.10)*100) + " %",
+      iva_tentativo: ivaDetalle,
+      detalle_cocina: detalleCocina,
+      detalle_banos: last.detalleBanos || "—",
+      alcance_concreto: last.alcance || "—",
+      acceso: last.acceso ? ACCESO_LABEL[last.acceso] : "—",
+      ficha_tecnica: last.ficha || "—",
+      total_con_iva_estimado: last.totalConIva != null ? fmt.format(last.totalConIva) : "—",
       calidad: CALIDAD_LABEL[last.calidad], antiguedad: ANTIGUEDAD_LABEL[last.antiguedad],
       ubicacion: ZONA_LABEL[last.zona], codigo_postal: last.cp || "—",
       cuando_quiere_empezar: INICIO_LABEL[last.inicio] || "—",
@@ -1411,7 +1784,7 @@
     if(pdfBlob){
       var fd = new FormData();
       fd.append("nombre", nombre); fd.append("email", email); fd.append("telefono", telefono);
-      fd.append("m2", String(last.m2 || last.afectada)); fd.append("tipo", TIPO_LABEL[last.tipo]); fd.append("banos", String(last.banos));
+      fd.append("m2", String(last.m2 || last.afectada)); fd.append("tipo", TIPO_LABEL[last.tipo]); fd.append("banos", String(Math.min(3, last.banos)));
       fd.append("dormitorios", last.dormitorios != null ? String(last.dormitorios) : "");
       fd.append("m2_interior", last.m2Interior != null ? String(last.m2Interior) : ""); fd.append("m2_terraza", last.m2Terraza != null ? String(last.m2Terraza) : "");
       fd.append("superficie_afectada", String(last.afectada)); fd.append("superficies_asumidas", last.supAsumidas || "");
@@ -1419,7 +1792,21 @@
       fd.append("ubicacion", ZONA_LABEL[last.zona]); fd.append("cp", last.cp || "");
       fd.append("inicio", INICIO_LABEL[last.inicio] || "—");
       fd.append("uso", USO_LABEL[last.uso] || "—");
-      fd.append("iva", Math.round((last.ivaRate||0.10)*100) + " %");
+      fd.append("iva", last.tipo === "integral" ? Math.round((last.ivaRate||0.10)*100) + " %"
+        : last.tipo === "bano" ? Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " %" : "21 %");
+      fd.append("iva_detalle", ivaDetalle);
+      fd.append("cocina_tamano", last.cocinaCfg ? last.cocinaCfg.tamano : "");
+      fd.append("cocina_acabado", last.cocinaCfg ? last.cocinaCfg.acabado : "");
+      fd.append("cocina_encimera", last.cocinaCfg ? last.cocinaCfg.encimera : "");
+      fd.append("cocina_descripcion", last.cocinaCfg ? last.cocinaCfg.descripcion : "");
+      fd.append("detalle_cocina", detalleCocina);
+      fd.append("banos_config", JSON.stringify(last.banosConfig || []));
+      fd.append("detalle_banos", last.detalleBanos || "");
+      fd.append("banos_total", String(last.banos));
+      fd.append("alcance", last.alcance || "");
+      fd.append("acceso", last.acceso || "");
+      fd.append("ficha", last.ficha || "");
+      fd.append("total_con_iva", last.totalConIva != null ? fmt.format(last.totalConIva) : "");
       fd.append("plazo", last.plazo); fd.append("rango", rango);
       fd.append("comerciales", comerciales ? "Sí" : "No");
       var hp = document.getElementById("leadHoneypot"); fd.append("website", hp ? hp.value : "");
