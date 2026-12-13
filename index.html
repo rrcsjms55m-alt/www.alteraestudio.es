@@ -1942,7 +1942,26 @@ section[id]{scroll-margin-top:104px}
     var fin=sumarDiasUtiles(ini,diasUtiles);
     return Math.round((fin-ini)/86400000);
   }
-  function semanasCalendario(diasCal){ return Math.max(1,Math.ceil(diasCal/7)); }
+  function semanasCalendario(diasCal){ return Math.max(1,Math.ceil(diasCal/7)); } // semanas completas, sin prometer de menos
+  /* Plazo al cliente sin precision falsa (Renato 13/12/2026): parciales
+     en semanas redondeadas; integral en meses y medios meses. Los dias
+     utiles/calendario exactos quedan internos (indirectos, payload). */
+  function mesesMedios(diasCal){ return Math.max(0.5,Math.round(diasCal/30.44*2)/2); }
+  function mesesTexto(diasCal){
+    var m=mesesMedios(diasCal), entero=Math.floor(m), medio=(m-entero)>=0.5;
+    if(m<1) return "medio mes";
+    if(!medio) return entero+(entero===1?" mes":" meses");
+    if(entero===1) return "un mes y medio";
+    return entero+" meses y medio";
+  }
+  function plazoClienteTexto(tipo,diasCal){
+    return tipo==="integral" ? mesesTexto(diasCal)
+      : (function(w){ return w+(w===1?" semana":" semanas"); })(semanasCalendario(diasCal));
+  }
+  function mesAnoTexto(d){
+    var meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    return meses[d.getMonth()]+" de "+d.getFullYear();
+  }
   function cadenaOficios(tareas){
     var porId={}, fin=0, detalle=[];
     tareas.forEach(function(t){
@@ -2063,16 +2082,17 @@ section[id]{scroll-margin-top:104px}
     }
     var obraCal=diasCalendario(obra,inicioObra), previaCal=diasCalendario(previa,envio);
     var totalCal=obraCal+previaCal, semanasCal=semanasCalendario(obraCal);
-    var textoCorreo="El plazo estimado para la ejecución de tu reforma es de "+semanasCal+" semanas"
-      +" ("+obraCal+" días calendario de obra"
-      +(entrega?", con entrega estimada el "+fechaLarga(entrega):"")
-      +"). Antes de empezar hay una fase previa de diseño, licencias, definiciones y pedidos de unas "
-      +semanasCalendario(previaCal)+" semanas ("+previaCal+" días calendario). "
+    var plazoCliente=plazoClienteTexto(e.tipo,obraCal);
+    var previaCliente=plazoClienteTexto(e.tipo,previaCal);
+    var textoCorreo="El plazo estimado para la ejecución de tu reforma es de aproximadamente "+plazoCliente
+      +(entrega?", con entrega estimada hacia "+mesAnoTexto(entrega):"")
+      +". Antes de empezar hay una fase previa de diseño, licencias, definiciones y pedidos de aproximadamente "
+      +previaCliente+". "
       +"Es un plazo referencial, calculado al enviar tu solicitud; se confirma tras visita, diseño y acabados aprobados.";
     var texto=textoCorreo+" "+fechaTexto;
     return {diasObra:obra,diasPrevia:previa,diasTotal:total,semanasObra:semanas,
       diasCalendario:obraCal,diasCalendarioPrevia:previaCal,diasCalendarioTotal:totalCal,
-      semanas:semanasCal,semanasCalendario:semanasCal,textoCorreo:textoCorreo,
+      semanas:semanasCal,semanasCalendario:semanasCal,meses:mesesMedios(obraCal),plazoCliente:plazoCliente,previaCliente:previaCliente,textoCorreo:textoCorreo,
       calculadoEn:envio.toISOString(),
       fechaFinPrevia:fechaISO(finPrevia),
       fechaInicioObra:inicioObra?fechaISO(inicioObra):"",
@@ -2646,14 +2666,14 @@ section[id]{scroll-margin-top:104px}
       ]);
       y += 4;
       var pd = last.plazoDetalle || {};
-      var plazoLineas = doc.splitTextToSize(pd.textoCorreo || ("El plazo estimado para la ejecución de tu reforma es de " + (pd.semanasCalendario||"") + " semanas (" + (pd.diasCalendario||"") + " días calendario de obra)."), W-12);
+      var plazoLineas = doc.splitTextToSize(pd.textoCorreo || ("El plazo estimado para la ejecución de tu reforma es de aproximadamente " + (pd.plazoCliente||"") + "."), W-12);
       var callH = 12 + plazoLineas.length*5;
       doc.setFillColor(CREAM2[0],CREAM2[1],CREAM2[2]); doc.rect(L, y, W, callH, "F");
       doc.setFillColor(TERRA[0],TERRA[1],TERRA[2]); doc.rect(L, y, 2.5, callH, "F");
       doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(INK[0],INK[1],INK[2]);
       doc.text(plazoLineas, L+6, y+6.5);
       doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
-      doc.text("Plazo referencial en días calendario. No es un plazo cerrado.", L+6, y+6.5+plazoLineas.length*5);
+      doc.text("Plazo referencial aproximado. No es un plazo cerrado.", L+6, y+6.5+plazoLineas.length*5);
       y += callH + 8;
       y = section(y, "CÓMO SEGUIMOS");
       y = bullets(y, [
@@ -2754,6 +2774,8 @@ section[id]{scroll-margin-top:104px}
       plazo_dias_calendario_previa: last.plazoDetalle.diasCalendarioPrevia,
       plazo_dias_calendario_total: last.plazoDetalle.diasCalendarioTotal,
       plazo_semanas: last.plazoDetalle.semanasCalendario,
+      plazo_meses: last.plazoDetalle.meses,
+      plazo_texto_cliente: last.plazoDetalle.plazoCliente,
       plazo_texto_correo: last.plazoDetalle.textoCorreo,
       plazo_fecha_estimada: last.plazoDetalle.fechaEstimada,
       plazo_calculado_en: last.plazoDetalle.calculadoEn,
@@ -2818,6 +2840,8 @@ section[id]{scroll-margin-top:104px}
       fd.append("plazo_dias_calendario_previa", String(last.plazoDetalle.diasCalendarioPrevia));
       fd.append("plazo_dias_calendario_total", String(last.plazoDetalle.diasCalendarioTotal));
       fd.append("plazo_semanas", String(last.plazoDetalle.semanasCalendario));
+      fd.append("plazo_meses", String(last.plazoDetalle.meses));
+      fd.append("plazo_texto_cliente", last.plazoDetalle.plazoCliente);
       fd.append("plazo_texto_correo", last.plazoDetalle.textoCorreo);
       fd.append("plazo_fecha_estimada", last.plazoDetalle.fechaEstimada);
       fd.append("plazo_calculado_en", last.plazoDetalle.calculadoEn);
