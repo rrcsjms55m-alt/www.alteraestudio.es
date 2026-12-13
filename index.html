@@ -2698,6 +2698,147 @@ section[id]{scroll-margin-top:104px}
     }catch(err){ return null; }
   }
 
+  /* === PDF INTERNOS automaticos token-free: los genera el motor al enviar,
+     con jsPDF ya cargado. Nunca al cliente; van al aviso interno y al
+     expediente KV. Sin llamadas a ningun modelo: coste de tokens cero. === */
+  var FICHAS_GAMA = {
+    basica:{cocina:"AE-COCINA-BASICA-01: Delinia ID Sevilla, encimera laminada, Teka, Cata, Balay, Beko, Artens.",
+            bano:"AE-BANO-BASICA-01: sanitarios y griferia de gama basica, mampara sencilla incluida."},
+    media:{cocina:"AE-COCINA-MEDIA-01: IKEA METOD/BODBYN, encimera cuarzo Compac, Bosch/Balay, Grohe, Teka.",
+           bano:"AE-BANO-MEDIA-01: Roca The Gap Square, Salgar Vima, Grohe BauEdge + Grohtherm 800, Fiora Silex, Pamesa."},
+    alta:{cocina:"AE-COCINA-ALTA-01: Siemens iQ700, Bosch Serie 8, Dekton, Franke, Grohe Essence.",
+          bano:"AE-BANO-ALTA-01: Geberit Duofix + Roca Inspira, Fiora Elax, Decorban Esmeralda, Roca Prisma, espejo Osna LED antivaho."}
+  };
+  function docInterno(titulo){
+    if(!window.jspdf || !window.jspdf.jsPDF) return null;
+    var doc = new window.jspdf.jsPDF({unit:"mm", format:"a4"});
+    var L=15,R=195,W=180,INK=[43,43,43],TERRA=[179,64,46],GREY=[110,110,110],LINE=[214,203,188];
+    function eur(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".") + " €"; }
+    function head(){
+      try{ doc.addImage(ALTERA_LOGO,"PNG",L,10,44,44*378/934); }catch(e){}
+      doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(TERRA[0],TERRA[1],TERRA[2]);
+      doc.text("INTERNO · NO ENVIAR AL CLIENTE",R,13,{align:"right"});
+      doc.setFont("times","bold"); doc.setFontSize(17); doc.setTextColor(INK[0],INK[1],INK[2]);
+      doc.text(titulo,L,34);
+      doc.setDrawColor(INK[0],INK[1],INK[2]); doc.setLineWidth(0.5); doc.line(L,37,R,37);
+      return 44;
+    }
+    function section(y,t){
+      if(y>272){ doc.addPage(); y=16; }
+      doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(INK[0],INK[1],INK[2]);
+      doc.text(t,L,y); doc.setDrawColor(TERRA[0],TERRA[1],TERRA[2]); doc.setLineWidth(0.6);
+      doc.line(L,y+2,R,y+2); return y+8;
+    }
+    function row(y,a,b,c,bold){
+      if(y>282){ doc.addPage(); y=16; }
+      doc.setFont("helvetica",bold?"bold":"normal"); doc.setFontSize(8.8);
+      doc.setTextColor(INK[0],INK[1],INK[2]);
+      var lines=doc.splitTextToSize(String(a),104); doc.text(lines,L,y);
+      if(b!=null) doc.text(String(b),150,y,{align:"right"});
+      if(c!=null) doc.text(String(c),R,y,{align:"right"});
+      doc.setDrawColor(LINE[0],LINE[1],LINE[2]); doc.setLineWidth(0.2); doc.line(L,y+1.8,R,y+1.8);
+      return y+Math.max(5.2,lines.length*4.4+1);
+    }
+    function para(y,t){
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.8); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
+      var lines=doc.splitTextToSize(String(t),W);
+      if(y+lines.length*4.4>285){ doc.addPage(); y=16; }
+      doc.text(lines,L,y); return y+lines.length*4.4+2;
+    }
+    return {doc:doc,L:L,R:R,W:W,INK:INK,TERRA:TERRA,GREY:GREY,eur:eur,head:head,section:section,row:row,para:para};
+  }
+  function generatePresupuestoInternoPDF(nombre,email,telefono){
+    try{
+      var d=docInterno("Presupuesto inicial desglosado interno"); if(!d) return null;
+      var doc=d.doc, eur=d.eur, y=d.head();
+      var fecha=new Date().toLocaleString("es-ES");
+      y=d.row(y,"Solicitud",null,nombre+" · "+email+" · "+telefono);
+      y=d.row(y,"Tipo / gama",null,TIPO_LABEL[last.tipo]+" · "+CALIDAD_LABEL[last.calidad]);
+      y=d.row(y,"Generado automaticamente al enviar",null,fecha);
+      if(last.ambientesTexto) y=d.para(y+2,"Ambientes asumidos: "+last.ambientesTexto);
+      var total=last.totalSinIva, ind=(last.indirectoInterno&&last.indirectoInterno.total)||0;
+      var base=total/1.32, gg=base*0.13, ben=base*0.09, imp=base*0.10, directo=base-ind;
+      var caps = last.tipo==="integral"
+        ? VALORA_CHAPTERS.map(function(c){ return {n:c.n,v:directo*c.w/100}; })
+        : (last.capitulos||[]).map(function(c){ return {n:c.capitulo,v:directo*(c.valorSinIva/Math.max(1,total))}; });
+      var sumaCaps=caps.reduce(function(s,c){return s+c.v;},0);
+      if(caps.length) caps[0].v += directo-sumaCaps;
+      y=d.section(y+4,"CAPITULOS (COSTE DIRECTO)");
+      caps.forEach(function(c,i){ y=d.row(y,(i+1)+". "+c.n,null,eur(c.v)); });
+      y=d.row(y,"Subtotal coste directo",null,eur(directo),true);
+      y=d.section(y+4,"INDIRECTOS, GASTOS GENERALES, BENEFICIO E IMPREVISTOS");
+      var ii=last.indirectoInterno||{};
+      y=d.row(y,"Supervision ("+(ii.diasObra||0)+" dias utiles)",null,eur(ii.supervision||0));
+      y=d.row(y,"Seguros",null,eur(ii.seguros||0));
+      y=d.row(y,"Medios auxiliares",null,eur(ii.mediosAuxiliares||0));
+      y=d.row(y,"Indirectos por plazo",null,eur(ind),true);
+      y=d.row(y,"Gastos generales 13 % (provisional)",null,eur(gg));
+      y=d.row(y,"Beneficio 9 % (provisional)",null,eur(ben));
+      y=d.row(y,"Imprevistos 10 % (provisional)",null,eur(imp));
+      y=d.row(y,"TOTAL SIN IVA (valor unico cliente)",null,eur(total),true);
+      y=d.row(y,"TOTAL CON IVA ESTIMADO",null,eur(last.totalConIva),true);
+      y=d.section(y+4,"FICHAS DE MARCAS Y MODELOS ASUMIDOS");
+      var f=FICHAS_GAMA[last.calidad]||FICHAS_GAMA.media;
+      y=d.para(y,f.cocina); y=d.para(y,f.bano);
+      y=d.para(y,"Ficha de la solicitud: "+(last.ficha||"—")+". Marcas y modelos asumidos segun gama; se confirman con el cliente antes de cerrar.");
+      y=d.para(y+2,"Aviso: cantidades y precios derivados de la referencia interna y del planeamiento, sin diseno asociado todavia. Cualquier dato sin diseno es preliminar; el cerrado nace tras visita, diseno y acabados aprobados.");
+      return doc.output("blob");
+    }catch(err){ return null; }
+  }
+  function generatePlaneamientoInternoPDF(nombre,email){
+    try{
+      var d=docInterno("Planeamiento inicial interno"); if(!d) return null;
+      var doc=d.doc, y=d.head(), pd=last.plazoDetalle||{};
+      y=d.row(y,"Solicitud",null,nombre+" · "+email);
+      y=d.row(y,"Tipo / gama",null,TIPO_LABEL[last.tipo]+" · "+CALIDAD_LABEL[last.calidad]);
+      y=d.row(y,"Calculado al enviar",null,pd.calculadoEn||"");
+      if(last.ambientesTexto) y=d.para(y+2,"Ambientes asumidos: "+last.ambientesTexto);
+      y=d.section(y+4,"FASE PREVIA");
+      (pd.detallePrevia||[]).forEach(function(t){ y=d.row(y,t.oficio,t.cantidad+" "+t.unidad,Math.ceil(t.dias)+" d"); });
+      y=d.row(y,"Fase previa total",null,(pd.diasPrevia||0)+" dias utiles",true);
+      y=d.section(y+4,"CRONOGRAMA DE BARRAS (OBRA)");
+      var tareas=pd.detalleOficios||[], maxFin=Math.max(1,pd.diasObra||1);
+      tareas.forEach(function(t){
+        if(y>280){ doc.addPage(); y=16; }
+        doc.setFont("helvetica","normal"); doc.setFontSize(7.8); doc.setTextColor(d.INK[0],d.INK[1],d.INK[2]);
+        var nom=doc.splitTextToSize(t.oficio,62); doc.text(nom,d.L,y+2.6);
+        var x0=82, xw=96, bx=x0+xw*(t.inicioUtil/maxFin), bw=Math.max(2,xw*(t.dias/maxFin));
+        doc.setFillColor(47,84,140); doc.rect(bx,y,bw,3.4,"F");
+        doc.setFontSize(7.5); doc.text(Math.ceil(t.dias)+" d",d.R,y+2.6,{align:"right"});
+        y+=Math.max(5.4,nom.length*3.6+1.4);
+      });
+      y=d.row(y+2,"Obra total",null,(pd.diasObra||0)+" dias utiles · "+(pd.diasCalendario||0)+" calendario",true);
+      y=d.row(y,"Plazo cliente (redondeado)",null,pd.plazoCliente||"");
+      y=d.row(y,"Inicio / entrega internos",null,(pd.fechaInicioObra||"—")+" / "+(pd.fechaEntrega||"—"));
+      /* Ciclograma: zonas vertical, tiempo horizontal, oficios inclinados */
+      doc.addPage(); y=16; y=d.section(y,"CICLOGRAMA (ZONAS x TIEMPO)");
+      var zonas=(last.ambientes&&last.ambientes.length?last.ambientes.map(function(a){return a.nombre+(a.cantidad>1?" x"+a.cantidad:"");}):["Vivienda"]);
+      var gx=42, gw=140, gy=y+4, gh=Math.min(190,Math.max(70,zonas.length*16));
+      doc.setDrawColor(d.GREY[0],d.GREY[1],d.GREY[2]); doc.setLineWidth(0.25);
+      for(var wI=0;wI<=Math.ceil(maxFin/5);wI++){ var gx2=gx+gw*(wI*5/maxFin); if(gx2<=gx+gw){ doc.line(gx2,gy,gx2,gy+gh); doc.setFontSize(6.5); doc.text(String(wI*5),gx2,gy-1.5,{align:"center"}); } }
+      zonas.forEach(function(z,i){
+        var zy=gy+gh*(i+0.5)/zonas.length;
+        doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(d.INK[0],d.INK[1],d.INK[2]);
+        doc.text(doc.splitTextToSize(z,24),d.L,zy+1);
+        doc.setDrawColor(220,220,220); doc.line(gx,zy,gx+gw,zy);
+      });
+      var cols=[[179,64,46],[47,84,140],[46,125,90],[150,110,30],[110,70,140],[40,130,150]];
+      tareas.forEach(function(t,i){
+        var x1=gx+gw*(t.inicioUtil/maxFin), x2=gx+gw*Math.min(1,(t.inicioUtil+t.dias)/maxFin);
+        var y1=gy+gh*(i%zonas.length)/zonas.length+3, y2=gy+gh*((i+1)%zonas.length+1)/zonas.length-3;
+        if(zonas.length===1){ y1=gy+8; y2=gy+gh-8; }
+        var c=cols[i%cols.length]; doc.setDrawColor(c[0],c[1],c[2]); doc.setLineWidth(0.9);
+        doc.line(x1,y1,x2,y2);
+        doc.setFontSize(6.3); doc.setTextColor(c[0],c[1],c[2]);
+        doc.text(doc.splitTextToSize(t.oficio,34),Math.min(x1+1,gx+gw-34),Math.max(gy+4,y1-1));
+      });
+      y=gy+gh+8;
+      y=d.para(y,"Eje horizontal: dias utiles de obra. Lineas inclinadas: oficios avanzando por zonas segun ritmo, con entrada tardia nivelada y esperas de secado. Rendimientos provisionales a validar.");
+      y=d.para(y,"Indirectos vinculados: "+((last.indirectoInterno&&last.indirectoInterno.eurosPorDia)||94)+" €/dia util x "+(pd.diasObra||0)+" = "+d.eur((last.indirectoInterno&&last.indirectoInterno.total)||0)+", ya incluidos en el valor unico.");
+      return doc.output("blob");
+    }catch(err){ return null; }
+  }
+
   // URL del Worker que envía el presupuesto por email (Cloudflare + Resend).
   // Sustituir por la URL real tras el despliegue (ver el documento de diseño
   // automatizacion-pdf-valora-diseno-2026-12-06.md, §8). Si la URL no es
@@ -2864,6 +3005,8 @@ section[id]{scroll-margin-top:104px}
       fd.append("comerciales", comerciales ? "Sí" : "No");
       var hp = document.getElementById("leadHoneypot"); fd.append("website", hp ? hp.value : "");
       fd.append("pdf", pdfBlob, "presupuesto-preliminar-altera-estudio.pdf");
+      try{ var pdfInt1=generatePresupuestoInternoPDF(nombre,email,telefono); if(pdfInt1) fd.append("pdf_presupuesto_interno", pdfInt1, "presupuesto-inicial-desglosado-interno.pdf"); }catch(e){}
+      try{ var pdfInt2=generatePlaneamientoInternoPDF(nombre,email); if(pdfInt2) fd.append("pdf_planeamiento_interno", pdfInt2, "planeamiento-inicial-interno.pdf"); }catch(e){}
       var ctrl = new AbortController();
       var timer = window.setTimeout(function(){ ctrl.abort(); }, 10000);
       workerReq = fetch(WORKER_URL, { method: "POST", body: fd, signal: ctrl.signal })
