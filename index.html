@@ -1791,6 +1791,293 @@ section[id]{scroll-margin-top:104px}
     }
   };
   window.VALORA_CONFIG_PROVISIONAL = VALORA_CONFIG_PROVISIONAL;
+/* ============================================================
+   MOTOR DE PRECIOS VALORA — base propia Altera Estudio
+   14/12/2026. Orden de Renato: el motor tiene su propia base de
+   datos de precios unitarios; mezcla bases ajenas (BC3 Comunidad
+   de Madrid 2024 Área 1 actualizada 2026, fichas de mercado
+   verificadas, precios de especialista) y cada precio lleva
+   fuente y fecha en base-precios-altera.json.
+
+   Cálculo: cantidades del piso modelo × precios unitarios de
+   coste directo -> directo; + indirectos por plazo (94 €/día
+   útil); + gastos generales, beneficio por tramos según monto
+   e imprevistos por rango/riesgo, como % sobre (directo +
+   indirectos). Parámetros configurables en PARAMETROS.
+
+   Alcance: el presupuesto interno nace COMPLETO (ventanas
+   nuevas, calefacción, cocina, armarios). Lo que el cliente
+   marca mantener/no en el formulario se descuenta con la
+   fórmula asimétrica acordada 14/12: se descuenta el directo
+   evitado y su parte de gastos generales; los indirectos por
+   plazo se mantienen enteros y el beneficio se defiende en
+   buena parte (50 % del beneficio de lo retirado se queda).
+   «Mantener» no es cero: partida de protección y remates.
+
+   Cocina y baños dentro de la integral salen de las mismas
+   partidas que la reforma parcial: mismo módulo, mismo valor.
+   ============================================================ */
+
+
+var PARAMETROS_PRECIOS = {
+  version: "2026-12-14.1",
+  indirectoDia: 94, // supervisión 70 + seguros 6 + medios auxiliares 18
+  gastosGenerales: 0.13, // provisional, sin cálculo propio todavía
+  // Beneficio por tramos según monto (base directo+indirectos), suelo en €
+  beneficioTramos: [
+    { hasta: 60000, pct: 0.11 },
+    { hasta: 150000, pct: 0.09 },
+    { hasta: 400000, pct: 0.07 },
+    { hasta: Infinity, pct: 0.055 }
+  ],
+  beneficioMinimoEur: 900,
+  // Imprevistos por rango y riesgo: % sobre base
+  imprevistos: function (base, antiguedad) {
+    var pct = base < 40000 ? 0.09 : base < 120000 ? 0.07 : base < 300000 ? 0.05 : 0.04;
+    if (antiguedad === "pre1950" || antiguedad === "1950-1979") pct += 0.02;
+    return pct;
+  },
+  // Descuento asimétrico al retirar alcance
+  descuento: { ggSeDescuenta: true, beneficioRetenido: 0.5, indirectosSeDescuentan: false },
+  antiguedadFactorDirecto: { "pre1950": 1.08, "1950-1979": 1.05, "1980-1999": 1.02, "2000-2014": 1.0, "2015+": 1.0 },
+  zonaFactorDirecto: { norte: 1.0, centro: 1.04, area: 0.98, fuera: 1.0 },
+  accesoFactorDirecto: { "con-ascensor": 1.0, "sin-ascensor-baja": 1.05, "sin-ascensor-alta": 1.1 }
+};
+
+/* Precios unitarios de coste directo. Se rellena desde
+   base-precios-altera.json al construir el HTML (ver
+   construir-base.py); aquí queda la estructura y el cálculo.
+   Formato: clave -> {concepto, unidad, capitulo, basica, media,
+   alta, fuente, fecha} */
+var PRECIOS_ALTERA = {"demolicion_integral_m2": {"concepto": "Demolición integral y desescombro (compuesto BC3)", "unidad": "m2", "capitulo": "Demoliciones y residuos", "basica": 24.0, "media": 28.0, "alta": 32.0, "fuente": "Compuesto Altera desde BC3 demolición (CM1R03DDF035/DRS042/DRT060)", "fecha": "2026-12-14"}, "contenedor_residuos_ud": {"concepto": "Contenedor RCD 6 m3 entrega/alquiler/recogida/canon", "unidad": "ud", "capitulo": "Demoliciones y residuos", "basica": 120.22, "media": 141.44, "alta": 181.04, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1G03BE020", "fecha": "2026-12-14"}, "bano_demolicion_global": {"concepto": "Demolición baño completo y retirada sanitarios", "unidad": "global", "capitulo": "Demoliciones y residuos", "basica": 420, "media": 480, "alta": 560, "fuente": "Compuesto Altera BC3 demolición alicatado/suelo/sanitarios", "fecha": "2026-12-14"}, "bano_sin_remocion_descuento": {"concepto": "Descuento si no hay remoción de baño", "unidad": "global", "capitulo": "Demoliciones y residuos", "basica": -297.5, "media": -350, "alta": -448.0, "fuente": "Altera: remoción no ejecutada (antes -600 venta llave en mano)", "fecha": "2026-12-14"}, "tabique_pladur_simple_m2": {"concepto": "Tabique PYL placa sencilla con aislamiento", "unidad": "m2", "capitulo": "Albañilería y tabiquería", "basica": 37.83, "media": 41.31, "alta": 59.24, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E07YSS020", "fecha": "2026-12-14"}, "trasdosado_pladur_m2": {"concepto": "Trasdosado autoportante PYL", "unidad": "m2", "capitulo": "Albañilería y tabiquería", "basica": 20.55, "media": 22.39, "alta": 33.21, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E07YAS020", "fecha": "2026-12-14"}, "falso_techo_pladur_m2": {"concepto": "Falso techo continuo PYL", "unidad": "m2", "capitulo": "Albañilería y tabiquería", "basica": 24.78, "media": 29.96, "alta": 37.31, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E08CYE010", "fecha": "2026-12-14"}, "solera_recrecido_m2": {"concepto": "Recrecido mortero 5 cm para suelo flotante", "unidad": "m2", "capitulo": "Albañilería y tabiquería", "basica": 10.67, "media": 12.55, "alta": 18.3, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E11D090", "fecha": "2026-12-14"}, "ayudas_rozas_m2": {"concepto": "Ayudas de albañilería a instalaciones y rozas (prorrateo vivienda)", "unidad": "m2", "capitulo": "Albañilería y tabiquería", "basica": 9.69, "media": 11.4, "alta": 14.59, "fuente": "Compuesto Altera: ayudas BC3 CM1E07WA200 1.136,96 €/vivienda ÷ 100 m²", "fecha": "2026-12-14"}, "suelo_seco_m2": {"concepto": "Suelo zonas secas colocado (SPC/laminado/porcelánico según gama)", "unidad": "m2", "capitulo": "Revestimientos y pavimentos", "basica": 38, "media": 46, "alta": 92.07, "fuente": "Mercado 14/12 SPC capa uso 0,55 + colocación; contraste BC3 laminado AC4 77,38 / vinílico 47,70", "fecha": "2026-12-14"}, "rodapie_ml": {"concepto": "Rodapié colocado", "unidad": "ml", "capitulo": "Revestimientos y pavimentos", "basica": 7.37, "media": 10.34, "alta": 14.02, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E11RRA080", "fecha": "2026-12-14"}, "alicatado_bano_m2": {"concepto": "Alicatado baño porcelánico/azulejo colocado", "unidad": "m2", "capitulo": "Revestimientos y pavimentos", "basica": 29.47, "media": 44, "alta": 63.2, "fuente": "BC3 CM1E12AC280 39,95 + cerámico 25 € PVP mercado 14/12 (antes 35)", "fecha": "2026-12-14"}, "suelo_bano_m2": {"concepto": "Suelo baño porcelánico colocado con impermeabilización", "unidad": "m2", "capitulo": "Revestimientos y pavimentos", "basica": 55.36, "media": 72, "alta": 100.18, "fuente": "BC3 CM1E11EGB180 65,32 + impermeabilización CM1E10ILC060 prorrateada", "fecha": "2026-12-14"}, "alicatado_cocina_m2": {"concepto": "Alicatado frente cocina colocado", "unidad": "m2", "capitulo": "Revestimientos y pavimentos", "basica": 29.47, "media": 41.17, "alta": 50.88, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E12AC280", "fecha": "2026-12-14"}, "suelo_cocina_m2": {"concepto": "Suelo cocina colocado", "unidad": "m2", "capitulo": "Revestimientos y pavimentos", "basica": 38, "media": 58, "alta": 80.37, "fuente": "BC3 porcelánico 30x60 CM1E11ENL120 65,44 ajustado canal", "fecha": "2026-12-14"}, "terraza_suelo_m2": {"concepto": "Suelo terraza colocado", "unidad": "m2", "capitulo": "Revestimientos y pavimentos", "basica": 52.7, "media": 62, "alta": 79.36, "fuente": "Compuesto Altera BC3 solado gres + impermeabilización", "fecha": "2026-12-14"}, "pintura_plastica_m2": {"concepto": "Pintura plástica lavable paredes y techos", "unidad": "m2", "capitulo": "Pinturas", "basica": 7.22, "media": 9.35, "alta": 13.05, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E27EPA030", "fecha": "2026-12-14"}, "punto_electrico_ud": {"concepto": "Punto eléctrico (luz/enchufe) mecanismo gama media", "unidad": "ud", "capitulo": "Electricidad e iluminación", "basica": 44.04, "media": 46, "alta": 50.6, "fuente": "BC3 entre gama básica 41,26 y alta 47,50; Cubicup mecanismo 60 € venta", "fecha": "2026-12-14"}, "cuadro_electrico_ud": {"concepto": "Cuadro general distribución vivienda", "unidad": "ud", "capitulo": "Electricidad e iluminación", "basica": 277.66, "media": 400.45, "alta": 512.58, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E17CBE020", "fecha": "2026-12-14"}, "downlight_ud": {"concepto": "Downlight LED empotrable instalado", "unidad": "ud", "capitulo": "Electricidad e iluminación", "basica": 24.96, "media": 34.48, "alta": 75.87, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E18IDE700", "fecha": "2026-12-14"}, "punto_electrico_cocina_ud": {"concepto": "Punto eléctrico cocina", "unidad": "ud", "capitulo": "Electricidad e iluminación", "basica": 44.2, "media": 52, "alta": 66.56, "fuente": "Compuesto Altera BC3 circuitos cocina CM1E17CEV030/050", "fecha": "2026-12-14"}, "punto_electrico_bano_ud": {"concepto": "Punto eléctrico baño", "unidad": "ud", "capitulo": "Electricidad e iluminación", "basica": 40.8, "media": 48, "alta": 61.44, "fuente": "Compuesto Altera BC3 punto + circuito baños", "fecha": "2026-12-14"}, "fontaneria_general_global": {"concepto": "Fontanería general vivienda (llaves, bajantes, pruebas)", "unidad": "global", "capitulo": "Fontanería", "basica": 722.5, "media": 850, "alta": 1088.0, "fuente": "Compuesto Altera BC3 instalación cocina+baños CM1E20XVP020/050 prorrateado", "fecha": "2026-12-14"}, "punto_agua_bano_ud": {"concepto": "Punto de agua/desagüe baño (PP-R/PEX)", "unidad": "ud", "capitulo": "Fontanería", "basica": 117.3, "media": 138, "alta": 176.64, "fuente": "BC3 media puntos lavabo 142,77 / inodoro 104,31 / ducha 143,87", "fecha": "2026-12-14"}, "punto_agua_cocina_ud": {"concepto": "Punto de agua/desagüe cocina", "unidad": "ud", "capitulo": "Fontanería", "basica": 107.74, "media": 126.75, "alta": 162.24, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E20XAP100", "fecha": "2026-12-14"}, "mover_desagues_global": {"concepto": "Mover desagües baño (cambio distribución)", "unidad": "global", "capitulo": "Fontanería", "basica": 527.0, "media": 620, "alta": 793.6, "fuente": "Altera: antes 850 € venta llave en mano; coste directo estimado", "fecha": "2026-12-14"}, "inodoro_ud": {"concepto": "Inodoro instalado (media: Roca The Gap ficha)", "unidad": "ud", "capitulo": "Sanitarios y griferías", "basica": 301.5, "media": 321.49, "alta": 944.1, "fuente": "Ficha Altera AE-BANO-MEDIA-01 Roca The Gap Square", "fecha": "2026-12-12"}, "mueble_lavabo_ud": {"concepto": "Mueble lavabo con encimera instalado (media: Salgar Vima 80)", "unidad": "ud", "capitulo": "Sanitarios y griferías", "basica": 240, "media": 323.74, "alta": 780, "fuente": "Ficha Altera AE-BANO-MEDIA-01 Salgar Vima 80", "fecha": "2026-12-12"}, "griferia_lavabo_ud": {"concepto": "Grifería lavabo instalada (media: Grohe BauEdge)", "unidad": "ud", "capitulo": "Sanitarios y griferías", "basica": 122.5, "media": 56.94, "alta": 353.09, "fuente": "Ficha Altera AE-BANO-MEDIA-01 Grohe BauEdge", "fecha": "2026-12-12"}, "plato_ducha_ud": {"concepto": "Plato ducha instalado (media: Fiora Silex)", "unidad": "ud", "capitulo": "Sanitarios y griferías", "basica": 284.8, "media": 328.86, "alta": 750.16, "fuente": "Ficha Altera AE-BANO-MEDIA-01 Fiora Silex", "fecha": "2026-12-12"}, "griferia_ducha_ud": {"concepto": "Grifería ducha termostática instalada (media: Grohtherm 800)", "unidad": "ud", "capitulo": "Sanitarios y griferías", "basica": 292.22, "media": 164.45, "alta": 816.15, "fuente": "Ficha Altera AE-BANO-MEDIA-01 Grohtherm 800", "fecha": "2026-12-12"}, "mampara_ud": {"concepto": "Mampara ducha instalada (media: Patricia 140)", "unidad": "ud", "capitulo": "Vidrios y mamparas", "basica": 280, "media": 344.67, "alta": 807.71, "fuente": "Ficha Altera AE-BANO-MEDIA-01 mampara Patricia 140", "fecha": "2026-12-12"}, "espejo_luz_ud": {"concepto": "Espejo con luz instalado", "unidad": "ud", "capitulo": "Sanitarios y griferías", "basica": 90, "media": 160, "alta": 320, "fuente": "Mercado espejo LED gama media", "fecha": "2026-12-14"}, "bano_suelo_radiante_global": {"concepto": "Suelo radiante eléctrico baño", "unidad": "global", "capitulo": "Climatización y calefacción", "basica": 365.5, "media": 430, "alta": 550.4, "fuente": "Altera: antes 600 € venta; coste directo estimado", "fecha": "2026-12-14"}, "toallero_electrico_ud": {"concepto": "Toallero eléctrico instalado", "unidad": "ud", "capitulo": "Climatización y calefacción", "basica": 178.5, "media": 210, "alta": 268.8, "fuente": "Altera: antes 300 € venta; coste directo estimado", "fecha": "2026-12-14"}, "cocina_muebles_ml": {"concepto": "Muebles cocina instalados por ml (especialista)", "unidad": "ml", "capitulo": "Cocina (muebles y encimera)", "basica": 520, "media": 680, "alta": 1050, "fuente": "Especialista laminado media; BC3 lacada 511,10 PEM, Cubicup 650 venta", "fecha": "2026-12-14"}, "cocina_encimera_ml": {"concepto": "Encimera instalada por ml", "unidad": "ml", "capitulo": "Cocina (muebles y encimera)", "basica": 145.44, "media": 285, "alta": 420, "fuente": "Cuarzo Compac ficha media; Cubicup cuarzo/porcelánica 350 €/ml venta", "fecha": "2026-12-14"}, "cocina_electrodomesticos_global": {"concepto": "Electrodomésticos cocina (horno, placa, campana, frigo, lavavajillas)", "unidad": "global", "capitulo": "Cocina (muebles y encimera)", "basica": 1450, "media": 2350, "alta": 4200, "fuente": "Ficha media Bosch/Balay/Teka aprox.; BC3 dotación 3.653,14 PEM", "fecha": "2026-12-12"}, "cocina_fregadero_grifo_global": {"concepto": "Fregadero y grifo cocina instalados (media: Teka+Grohe)", "unidad": "global", "capitulo": "Cocina (muebles y encimera)", "basica": 186.49, "media": 276, "alta": 620, "fuente": "Ficha media fregadero Teka 154 + grifo Grohe 122", "fecha": "2026-12-12"}, "puerta_paso_ud": {"concepto": "Puerta de paso lacada instalada con herrajes", "unidad": "ud", "capitulo": "Carpintería de madera", "basica": 298.74, "media": 318.94, "alta": 658.03, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E13E07aabf", "fecha": "2026-12-14"}, "puerta_blindada_ud": {"concepto": "Puerta de entrada blindada instalada", "unidad": "ud", "capitulo": "Carpintería de madera", "basica": 922.79, "media": 1085.63, "alta": 3278.83, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E13E02baf", "fecha": "2026-12-14"}, "armario_empotrado_ml": {"concepto": "Armario empotrado completo lacado por ml (especialista)", "unidad": "ml", "capitulo": "Carpintería de madera", "basica": 600, "media": 800, "alta": 1100, "fuente": "Mercado 14/12 armario lacado completo 600-900 €/ml, punto medio", "fecha": "2026-12-14"}, "ventana_pvc_ud": {"concepto": "Ventana PVC serie 72 con persiana motorizada instalada (ud tipo 120x120)", "unidad": "ud", "capitulo": "Carpintería exterior", "basica": 720, "media": 980, "alta": 1350, "fuente": "Mercado 14/12 VentanaFábrica serie72 200x120 906 € con IVA sin instalación + instalación/recibido/persiana motorizada", "fecha": "2026-12-14"}, "ventana_aluminio_ud": {"concepto": "Ventana aluminio RPT con persiana instalada (ud tipo)", "unidad": "ud", "capitulo": "Carpintería exterior", "basica": 1088.0, "media": 1280, "alta": 792.01, "fuente": "BC3 aluminio RPT 100x120 629,52 + persiana/recibido/instalación", "fecha": "2026-12-14"}, "proteccion_ventanas_ud": {"concepto": "Protección y remates ventana que se mantiene", "unidad": "ud", "capitulo": "Carpintería exterior", "basica": 55.25, "media": 65, "alta": 83.2, "fuente": "Altera: protección, sellado y remate de encuentro", "fecha": "2026-12-14"}, "radiador_ud": {"concepto": "Radiador aluminio instalado con válvulas", "unidad": "ud", "capitulo": "Climatización y calefacción", "basica": 242.25, "media": 285, "alta": 364.8, "fuente": "BC3 elemento 26,31×8 + válvulas/instalación; contraste Gilmar radiadores", "fecha": "2026-12-14"}, "caldera_o_equipo_global": {"concepto": "Caldera condensación / equipo calefacción y ACS instalado", "unidad": "global", "capitulo": "Climatización y calefacción", "basica": 2014.28, "media": 2369.74, "alta": 3352.45, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E22CGC010", "fecha": "2026-12-14"}, "proteccion_calefaccion_global": {"concepto": "Protección radiadores, purgado y termostato (calefacción se mantiene)", "unidad": "global", "capitulo": "Climatización y calefacción", "basica": 204.0, "media": 240, "alta": 307.2, "fuente": "Altera: protección/purgado/termostato", "fecha": "2026-12-14"}, "suelo_radiante_m2": {"concepto": "Suelo radiante calefacción instalado", "unidad": "m2", "capitulo": "Climatización y calefacción", "basica": 92.45, "media": 108.77, "alta": 126.37, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E22RV010", "fecha": "2026-12-14"}, "aire_conductos_m2": {"concepto": "Aire acondicionado por conductos instalado (prorrateo m² vivienda)", "unidad": "m2", "capitulo": "Climatización y calefacción", "basica": 66.3, "media": 78, "alta": 99.84, "fuente": "BC3 conjunto conductos 5/6kW 2.574,35 + conducto 56,86 €/m² + rejillas; Gilmar Mitsubishi+Airzone 14.125 venta 239m²", "fecha": "2026-12-14"}, "split_ud": {"concepto": "Split pared bomba calor inverter instalado", "unidad": "ud", "capitulo": "Climatización y calefacción", "basica": 1158.64, "media": 1363.11, "alta": 1960.55, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E23HUP020", "fecha": "2026-12-14"}, "preinstalacion_aire_global": {"concepto": "Preinstalación aire acondicionado", "unidad": "global", "capitulo": "Climatización y calefacción", "basica": 552.5, "media": 650, "alta": 832.0, "fuente": "Compuesto Altera preinstalación conductos/splits", "fecha": "2026-12-14"}, "limpieza_final_m2": {"concepto": "Limpieza final de obra", "unidad": "m2", "capitulo": "Limpieza y varios", "basica": 3.31, "media": 3.9, "alta": 4.99, "fuente": "Gilmar limpieza 930 €/250 m² venta; coste directo estimado", "fecha": "2026-12-14"}, "domotica_global": {"concepto": "Domótica vivienda (control iluminación/persianas/clima)", "unidad": "global", "capitulo": "Electricidad e iluminación", "basica": 3740.0, "media": 4400, "alta": 5632.0, "fuente": "Cubicup domótica 5.850 € venta; coste directo estimado, pendiente ficha propia", "fecha": "2026-12-14"}, "tendido_enlucido_m2": {"concepto": "Guarnecido y enlucido de yeso vertical", "unidad": "m2", "capitulo": "Pinturas", "basica": 10.9, "media": 12.82, "alta": 16.41, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E08PEA080", "fecha": "2026-12-14"}, "impermeabilizacion_m2": {"concepto": "Impermeabilización revestimiento elástico armado", "unidad": "m2", "capitulo": "Revestimientos y pavimentos", "basica": 20.46, "media": 24.07, "alta": 30.81, "fuente": "BC3 CM2024 Área 1 reconstruido desde descomposición · CM1E10ILC060", "fecha": "2026-12-14"}, "aerotermia_global": {"concepto": "Equipo aerotermia calefacción+ACS instalado", "unidad": "global", "capitulo": "Climatización y calefacción", "basica": 8330.0, "media": 9800, "alta": 13048.11, "fuente": "BC3 aerotermia baja temp 13,5kW 12.926,39 PEM ajustado canal; Cubicup equipo 10.325 venta", "fecha": "2026-12-14"}};
+
+function precioUnitario(clave, gama) {
+  var p = PRECIOS_ALTERA[clave];
+  if (!p) throw new Error("Precio no encontrado en base Altera: " + clave);
+  var v = p[gama] != null ? p[gama] : p.media;
+  if (v == null) throw new Error("Precio sin gama " + gama + ": " + clave);
+  return v;
+}
+
+/* Cantidades del piso modelo. e: {m2, m2Terraza, dormitorios,
+   banos, banosConfig, cocinaMl, cocinaM2, ambientes (nº),
+   instalaciones:{calefaccion,aire,ventanas,cocinaIntegral,
+   armarios,armariosCantidad}, calidad}
+   Devuelve partidas del alcance COMPLETO; el descuento por
+   alcance se aplica después, partida a partida marcada. */
+function partidasIntegral(e) {
+  var m2 = e.m2, dorm = e.dormitorios || 2, banos = e.banos || 1;
+  var nAmb = e.ambientes || (dorm + banos + 4);
+  var cocinaMl = e.cocinaMl || 5.5, cocinaM2 = e.cocinaM2 || 10;
+  var banoM2 = 5;
+  var inst = e.instalaciones || {};
+  var P = [];
+  function add(clave, cantidad, grupo) {
+    if (cantidad > 0) P.push({ clave: clave, cantidad: Math.round(cantidad * 100) / 100, grupo: grupo || "base" });
+  }
+  // Demolición y residuos
+  add("demolicion_integral_m2", m2);
+  add("contenedor_residuos_ud", Math.max(1, Math.round(m2 / 28)));
+  // Albañilería, tabiquería y techos
+  add("tabique_pladur_simple_m2", m2 * 0.5);
+  add("trasdosado_pladur_m2", m2 * 0.65);
+  add("falso_techo_pladur_m2", m2 * 0.72);
+  add("solera_recrecido_m2", m2 * 0.92);
+  add("ayudas_rozas_m2", m2);
+  // Revestimientos y suelos (zonas secas; húmedos en módulos)
+  add("suelo_seco_m2", Math.max(0, m2 - banos * banoM2 - cocinaM2 * 0.6));
+  add("rodapie_ml", m2 * 1.05);
+  // Pintura (paredes + techos)
+  add("pintura_plastica_m2", m2 * 2.7);
+  // Electricidad por punto + cuadro + iluminación
+  add("punto_electrico_ud", Math.round(m2 * 0.68));
+  add("cuadro_electrico_ud", 1);
+  add("downlight_ud", Math.round(m2 * 0.28));
+  // Fontanería general (bajantes/llaves; puntos en módulos)
+  add("fontaneria_general_global", 1);
+  // Módulos cocina y baños (mismas partidas que en parcial)
+  partidasCocina(e).forEach(function (p) { P.push(p); });
+  partidasBanos(e).forEach(function (p) { P.push(p); });
+  // Carpintería interior: puertas, blindada, armarios
+  add("puerta_paso_ud", dorm + banos + 2);
+  add("puerta_blindada_ud", 1);
+  var mlArmarios = inst.armarios === "vestidor" ? 7.2
+    : (inst.armariosCantidad > 0 ? inst.armariosCantidad * 1.8 : dorm * 1.8);
+  add("armario_empotrado_ml", mlArmarios, "armarios");
+  // Carpintería exterior: ventanas nuevas (alcance completo)
+  var nVentanas = Math.max(2, Math.round(nAmb * 0.85));
+  add(inst.ventanas === "cambiar-aluminio" ? "ventana_aluminio_ud" : "ventana_pvc_ud", nVentanas, "ventanas");
+  add("proteccion_ventanas_ud", nVentanas, "proteccion_ventanas");
+  // Clima: calefacción completa + aire según formulario
+  var nRadiadores = Math.max(2, nAmb - 2);
+  add("radiador_ud", nRadiadores, "calefaccion");
+  add("caldera_o_equipo_global", 1, "calefaccion");
+  add("proteccion_calefaccion_global", 1, "proteccion_calefaccion");
+  if (inst.calefaccion === "suelo-radiante") { add("suelo_radiante_m2", m2 * 0.85, "suelo_radiante"); add("aerotermia_global", 1, "suelo_radiante"); }
+  if (inst.aire === "conductos") add("aire_conductos_m2", m2, "aire");
+  if (inst.aire === "splits") add("split_ud", Math.max(2, dorm), "aire");
+  if (inst.aire === "preinstalacion") add("preinstalacion_aire_global", 1, "aire");
+  // Terraza, limpieza y varios
+  if ((e.m2Terraza || 0) > 0) add("terraza_suelo_m2", e.m2Terraza);
+  add("limpieza_final_m2", m2);
+  return P;
+}
+
+function partidasCocina(e) {
+  var ml = e.cocinaMl || 5.5, m2 = e.cocinaM2 || 10, P = [];
+  function add(clave, cantidad) { if (cantidad > 0) P.push({ clave: clave, cantidad: Math.round(cantidad * 100) / 100, grupo: "cocina" }); }
+  add("cocina_muebles_ml", ml);
+  add("cocina_encimera_ml", ml);
+  add("cocina_electrodomesticos_global", 1);
+  add("cocina_fregadero_grifo_global", 1);
+  add("alicatado_cocina_m2", 4.5);
+  add("suelo_cocina_m2", m2);
+  add("punto_agua_cocina_ud", 3);
+  add("punto_electrico_cocina_ud", 8);
+  return P;
+}
+
+function partidasBanos(e) {
+  var P = [];
+  var bloques = e.banosConfig && e.banosConfig.length ? e.banosConfig
+    : [{ cantidad: e.banos || 1, tipo: "ducha", distribucion: "mantener", extras: [], remocion: true }];
+  bloques.forEach(function (b) {
+    var n = Math.min(3, Math.max(1, b.cantidad | 0 || 1));
+    var fTipo = { aseo: 0.45, ducha: 1, banera: 1.05, personalizado: 1 }[b.tipo] != null
+      ? { aseo: 0.45, ducha: 1, banera: 1.05, personalizado: 1 }[b.tipo] : 1;
+    for (var i = 0; i < n; i++) {
+      function add(clave, cantidad) {
+        if (cantidad > 0) P.push({ clave: clave, cantidad: Math.round(cantidad * 100) / 100, grupo: "bano" });
+      }
+      add("bano_demolicion_global", fTipo);
+      add("alicatado_bano_m2", 13 * fTipo);
+      add("suelo_bano_m2", 5 * fTipo);
+      add("inodoro_ud", 1);
+      add("mueble_lavabo_ud", fTipo >= 1 ? 1 : 0.6);
+      add("griferia_lavabo_ud", 1);
+      if (b.tipo !== "aseo") {
+        add("plato_ducha_ud", 1);
+        add("griferia_ducha_ud", 1);
+        add("mampara_ud", 1);
+      }
+      add("punto_agua_bano_ud", Math.round(5 * fTipo));
+      add("punto_electrico_bano_ud", 3);
+      add("espejo_luz_ud", 1);
+      (b.extras || []).forEach(function (x) {
+        if (x === "suelo-radiante") add("bano_suelo_radiante_global", 1);
+        if (x === "toallero-electrico") add("toallero_electrico_ud", 1);
+      });
+      if (b.distribucion === "cambiar") add("mover_desagues_global", 1);
+      if (b.remocion === false) add("bano_sin_remocion_descuento", 1);
+    }
+  });
+  return P;
+}
+
+/* Grupos que el formulario puede retirar del alcance completo.
+   Devuelve el conjunto de grupos NO ejecutados y los de
+   protección que entran en su lugar. */
+function alcanceRetirado(e) {
+  var inst = e.instalaciones || {};
+  var fuera = {}, proteccion = {};
+  if (e.tipo === "integral") {
+    if (inst.ventanas === "mantener") { fuera.ventanas = true; proteccion.proteccion_ventanas = true; }
+    if (inst.calefaccion === "mantener" || inst.calefaccion === "sin-calefaccion") {
+      fuera.calefaccion = true;
+      if (inst.calefaccion === "mantener") proteccion.proteccion_calefaccion = true;
+    }
+    if (inst.calefaccion === "suelo-radiante") fuera.calefaccion = true; // el suelo radiante sustituye radiadores/caldera
+    if (inst.cocinaIntegral === "mantener") fuera.cocina = true;
+    if (inst.armarios === "no") fuera.armarios = true;
+  }
+  return { fuera: fuera, proteccion: proteccion };
+}
+
+function beneficioPct(base) {
+  var tramos = PARAMETROS_PRECIOS.beneficioTramos;
+  for (var i = 0; i < tramos.length; i++) if (base <= tramos[i].hasta) return tramos[i].pct;
+  return tramos[tramos.length - 1].pct;
+}
+
+/* Cálculo completo. e: solicitud normalizada; diasObra: del
+   planeamiento automático. Devuelve desglose interno completo
+   y total sin IVA redondeado a la centena para el cliente. */
+function calcularConPrecios(e, diasObra) {
+  var gama = e.calidad || "media";
+  var partidas = e.tipo === "integral" ? partidasIntegral(e)
+    : (e.tipo === "cocina" ? partidasCocina(e)
+      : e.tipo === "bano" ? partidasBanos(e)
+        : partidasCocina(e).concat(partidasBanos(e)));
+  var alcance = alcanceRetirado(e);
+  var fDirecto = (PARAMETROS_PRECIOS.antiguedadFactorDirecto[e.antiguedad] || 1)
+    * (PARAMETROS_PRECIOS.zonaFactorDirecto[e.zona] || 1)
+    * (e.tipo === "integral" ? (PARAMETROS_PRECIOS.accesoFactorDirecto[e.acceso] || 1) : 1);
+  var detalle = [], directoCompleto = 0, directoRetirado = 0, directo = 0;
+  partidas.forEach(function (p) {
+    var precio = PRECIOS_ALTERA[p.clave];
+    var unitario = precioUnitario(p.clave, gama);
+    var importe = p.cantidad * unitario * fDirecto;
+    var esProteccion = p.grupo.indexOf("proteccion_") === 0;
+    var ejecutada = esProteccion ? !!alcance.proteccion[p.grupo] : !alcance.fuera[p.grupo];
+    if (!esProteccion) directoCompleto += importe;
+    if (ejecutada) directo += importe; else if (!esProteccion) directoRetirado += importe;
+    detalle.push({
+      clave: p.clave, concepto: precio.concepto, unidad: precio.unidad,
+      capitulo: precio.capitulo, grupo: p.grupo, cantidad: p.cantidad,
+      precioUnitario: Math.round(unitario * 100) / 100,
+      importe: Math.round(importe), ejecutada: ejecutada,
+      fuente: precio.fuente, fecha: precio.fecha
+    });
+  });
+  var indirectos = Math.round((diasObra || 0) * PARAMETROS_PRECIOS.indirectoDia);
+  var base = directo + indirectos;
+  var gg = base * PARAMETROS_PRECIOS.gastosGenerales;
+  var benPct = beneficioPct(base);
+  var beneficio = Math.max(base * benPct, PARAMETROS_PRECIOS.beneficioMinimoEur);
+  // Beneficio defendido sobre lo retirado (descuento asimétrico)
+  var beneficioRetenido = directoRetirado * benPct * PARAMETROS_PRECIOS.descuento.beneficioRetenido;
+  var impPct = PARAMETROS_PRECIOS.imprevistos(base, e.antiguedad);
+  var imprevistos = base * impPct;
+  var totalSinIvaExacto = base + gg + beneficio + beneficioRetenido + imprevistos;
+  var totalSinIva = Math.round(totalSinIvaExacto / 100) * 100;
+  // Capítulos a precio de venta (reparto proporcional del total)
+  var porCapitulo = {};
+  detalle.forEach(function (d) {
+    if (!d.ejecutada) return;
+    porCapitulo[d.capitulo] = (porCapitulo[d.capitulo] || 0) + d.importe;
+  });
+  var factorVenta = directo > 0 ? totalSinIva / directo : 1;
+  var capitulos = Object.keys(porCapitulo).map(function (c) {
+    return { capitulo: c, directoSinIva: Math.round(porCapitulo[c]), valorSinIva: Math.round(porCapitulo[c] * factorVenta) };
+  }).sort(function (a, b) { return b.valorSinIva - a.valorSinIva; });
+  if (capitulos.length) {
+    capitulos[0].valorSinIva += totalSinIva - capitulos.reduce(function (s, c) { return s + c.valorSinIva; }, 0);
+  }
+  return {
+    versionBase: PARAMETROS_PRECIOS.version,
+    detalle: detalle, capitulos: capitulos,
+    directoCompleto: Math.round(directoCompleto),
+    directoRetirado: Math.round(directoRetirado),
+    directo: Math.round(directo), indirectos: indirectos, diasObra: diasObra || 0,
+    base: Math.round(base),
+    gastosGenerales: Math.round(gg), gastosGeneralesPct: PARAMETROS_PRECIOS.gastosGenerales,
+    beneficio: Math.round(beneficio), beneficioPct: benPct,
+    beneficioRetenido: Math.round(beneficioRetenido),
+    imprevistos: Math.round(imprevistos), imprevistosPct: impPct,
+    totalSinIvaExacto: Math.round(totalSinIvaExacto),
+    totalSinIva: totalSinIva,
+    alcanceRetirado: Object.keys(alcance.fuera)
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    PARAMETROS_PRECIOS: PARAMETROS_PRECIOS, PRECIOS_ALTERA: PRECIOS_ALTERA,
+    partidasIntegral: partidasIntegral, partidasCocina: partidasCocina,
+    partidasBanos: partidasBanos, calcularConPrecios: calcularConPrecios
+  };
+}
+
   var INST_LABEL = {
     calefaccion:{"mantener":"Mantener la actual","radiadores-nuevos":"Radiadores nuevos","suelo-radiante":"Suelo radiante","sin-calefaccion":"Sin calefacción"},
     aire:{"no":"No","preinstalacion":"Preinstalación","splits":"Splits","conductos":"Por conductos"},
@@ -2084,11 +2371,10 @@ section[id]{scroll-margin-top:104px}
     var totalCal=obraCal+previaCal, semanasCal=semanasCalendario(obraCal);
     var plazoCliente=plazoClienteTexto(e.tipo,obraCal);
     var previaCliente=plazoClienteTexto(e.tipo,previaCal);
-    var textoCorreo="El plazo estimado para la ejecución de tu reforma es de aproximadamente "+plazoCliente
-      +(entrega?", con entrega estimada hacia "+mesAnoTexto(entrega):"")
-      +". Antes de empezar hay una fase previa de diseño, licencias, definiciones y pedidos de aproximadamente "
-      +previaCliente+". "
-      +"Es un plazo referencial, calculado al enviar tu solicitud; se confirma tras visita, diseño y acabados aprobados.";
+    var textoCorreo="El plazo de ejecución de tu reforma es de "+plazoCliente
+      +(entrega?", con entrega hacia "+mesAnoTexto(entrega):"")
+      +". Antes de empezar hay una fase previa de diseño, licencias, definiciones y pedidos de "
+      +previaCliente+".";
     var texto=textoCorreo+" "+fechaTexto;
     return {diasObra:obra,diasPrevia:previa,diasTotal:total,semanasObra:semanas,
       diasCalendario:obraCal,diasCalendarioPrevia:previaCal,diasCalendarioTotal:totalCal,
@@ -2283,19 +2569,31 @@ section[id]{scroll-margin-top:104px}
       document.getElementById("m2").value = m2;
       if(m2<15) m2 = 15;
       if(m2>400) m2 = 400;
-      var f = scopeFactor(tipo, banos) * (ACCESO_FACTOR[acceso] || 1)
-        * (1 + ajusteInstalaciones(instalaciones).pct + ajusteAmbientes(ambientesMarcados, tipologiaBase).pct)
-        * (1 + ajusteCocinaPct(calidad, cocinaCfg.acabado, cocinaCfg.encimera)*0.5);
-      var obraLow = m2*range[0]*f*fAnt*fZona, obraHigh = m2*range[1]*f*fAnt*fZona;
       afectada = m2;
-      totLow = obraLow*(1+imp); totHigh = obraHigh*(1+imp);
-      // Valor UNICO preliminar: el motor calcula por dentro (capitulos
-      // sustentados) y al cliente va un solo numero con condiciones,
-      // nunca rango ni precio por m2.
-      totalSinIva = Math.round(((totLow+totHigh)/2)/100)*100;
+      // Motor de precios 14/12/2026: cantidades del piso modelo x
+      // precios unitarios de la base propia Altera (directo) +
+      // indirectos por plazo + GG + beneficio por tramos +
+      // imprevistos por rango. Alcance completo interno; lo que el
+      // cliente marca mantener se descuenta (ver motor-precios).
+      var plazoPrev = planeamientoAutomatico({tipo:tipo,m2:m2,m2Terraza:mTer,calidad:calidad,
+        banos:banos,dormitorios:dormitorios,cocinaCfg:cocinaCfg,banosConfig:banosConfig,
+        inicio:inicio,instalaciones:instalaciones,ambientesMarcados:ambientesMarcados,
+        tipologia:tipologiaBase}, new Date());
+      var ambTmp = generarAmbientes({tipo:tipo,m2:m2,m2Terraza:mTer,banos:banos,
+        dormitorios:dormitorios,instalaciones:instalaciones,
+        ambientesMarcados:ambientesMarcados,tipologia:tipologiaBase});
+      var nAmbTmp = ambTmp.reduce(function(s,a){return s+a.cantidad;},0);
+      var m2CocinaTmp = VALORA_CONFIG_PROVISIONAL.superficieCocinaM2[cocinaCfg.tamano] || 10;
+      var precioCalc = calcularConPrecios({tipo:tipo,calidad:calidad,m2:m2,m2Terraza:mTer,
+        dormitorios:dormitorios,banos:banos,ambientes:nAmbTmp,
+        cocinaMl:Math.max(2.4,m2CocinaTmp*0.55),cocinaM2:m2CocinaTmp,
+        antiguedad:antiguedad,zona:zona,acceso:acceso,banosConfig:banosConfig,
+        instalaciones:instalaciones}, plazoPrev.diasObra);
+      totalSinIva = precioCalc.totalSinIva;
       totalConIva = Math.round(totalSinIva*(1+ivaRate));
-      reserva = Math.round(totalSinIva*imp);
+      reserva = precioCalc.imprevistos;
       totLow = totalSinIva; totHigh = totalSinIva;
+      var precioDetalleIntegral = precioCalc;
       ficha = "AE-INTEGRAL-" + calidad.toUpperCase() + "-01";
     } else {
       if(tipo === "cocina" || tipo === "cocina-banos"){
@@ -2315,26 +2613,34 @@ section[id]{scroll-margin-top:104px}
         detalleBanos = detalleBanosTexto(banosConfig);
         ficha = (ficha ? ficha + " + " : "") + "AE-BANO-" + calidad.toUpperCase() + "-01";
       }
-      var r = calcularParcialValora({
-        tipo: tipo, calidad: calidad, uso: uso, imp: imp,
-        cocinaTamano: cocinaCfg ? cocinaCfg.tamano : "mediana",
-        cocinaAcabado: cocinaCfg ? cocinaCfg.acabado : "mate",
-        cocinaEncimera: cocinaCfg ? cocinaCfg.encimera : "cuarzo",
-        banosConfig: banosConfig,
-        fAntParcial: ANTIGUEDAD_FACTOR_PARCIAL[antiguedad] || 1,
-        fZona: fZona
-      });
-      totalSinIva = r.totalSinIva; totalConIva = r.totalConIva; reserva = r.reserva;
-      cocinaSinIva = r.cocinaSinIva; banosSinIva = r.banosSinIva;
+      var plazoPrevP = planeamientoAutomatico({tipo:tipo,calidad:calidad,banos:banos,
+        cocinaCfg:cocinaCfg,banosConfig:banosConfig,inicio:inicio}, new Date());
+      var m2CocinaP = cocinaCfg ? (VALORA_CONFIG_PROVISIONAL.superficieCocinaM2[cocinaCfg.tamano] || 10) : 10;
+      var precioCalcP = calcularConPrecios({tipo:tipo,calidad:calidad,
+        cocinaMl:Math.max(2.4,m2CocinaP*0.55),cocinaM2:m2CocinaP,banos:banos,
+        antiguedad:antiguedad,zona:zona,banosConfig:banosConfig}, plazoPrevP.diasObra);
+      totalSinIva = precioCalcP.totalSinIva;
+      reserva = precioCalcP.imprevistos;
+      // Reparto cocina/baño a precio de venta desde el detalle por grupo
+      var dirCocina = 0, dirBano = 0;
+      precioCalcP.detalle.forEach(function(d){ if(!d.ejecutada) return;
+        if(d.grupo === "cocina") dirCocina += d.importe; else dirBano += d.importe; });
+      var dirTotP = Math.max(1, dirCocina + dirBano);
+      cocinaSinIva = Math.round(totalSinIva * dirCocina / dirTotP);
+      banosSinIva = totalSinIva - cocinaSinIva;
+      if(tipo === "cocina"){ cocinaSinIva = totalSinIva; banosSinIva = 0; }
+      if(tipo === "bano"){ banosSinIva = totalSinIva; cocinaSinIva = 0; }
+      totalConIva = Math.round(cocinaSinIva*1.21 + banosSinIva*(1+ivaBanoRate(calidad, uso)));
+      var precioDetalleIntegral = precioCalcP;
       totLow = totalSinIva; totHigh = totalSinIva;
       supAsumidas = "Superficies de referencia según configuración declarada; se confirman en visita y medición.";
     }
     var ivaLine = document.getElementById("ivaLine");
     if(ivaLine){
       if(tipo === "integral"){
-        ivaLine.textContent = "IVA: " + Math.round(ivaRate*100) + " % (de manera tentativa).";
+        ivaLine.textContent = "IVA: " + Math.round(ivaRate*100) + " %.";
       } else if(tipo === "cocina"){
-        ivaLine.textContent = "IVA: 21 % estimado en cocina llave en mano (de manera tentativa).";
+        ivaLine.textContent = "IVA: 21 % en cocina llave en mano.";
       } else if(tipo === "bano"){
         ivaLine.textContent = "IVA: " + Math.round(ivaBanoRate(calidad, uso)*100) + " % (de manera tentativa).";
       } else {
@@ -2357,7 +2663,10 @@ section[id]{scroll-margin-top:104px}
     last.ambientes = generarAmbientes({tipo:tipo,m2:m2,m2Terraza:m2Terraza,banos:banos,dormitorios:dormitorios,instalaciones:instalaciones,ambientesMarcados:ambientesMarcados,tipologia:tipologiaBase});
     last.ambientesTexto = ambientesTexto(last.ambientes);
     var totalRef = totalSinIva;
-    last.capitulos = capitulosCliente({tipo:tipo,calidad:calidad,cocinaSinIva:cocinaSinIva,banosSinIva:banosSinIva}, totalRef);
+    last.precioDetalle = (typeof precioDetalleIntegral !== "undefined") ? precioDetalleIntegral : null;
+    last.capitulos = last.precioDetalle && last.precioDetalle.capitulos.length
+      ? last.precioDetalle.capitulos
+      : capitulosCliente({tipo:tipo,calidad:calidad,cocinaSinIva:cocinaSinIva,banosSinIva:banosSinIva}, totalRef);
     last.deltaGamaInterno = deltaGamaInterno({tipo:tipo,calidad:calidad,ficha:ficha}, totalRef);
     last.indirectoInterno = null; // nace del plazo calculado al enviar
     var ra=document.getElementById("resumenAmbientes");
@@ -2500,9 +2809,8 @@ section[id]{scroll-margin-top:104px}
         doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
         doc.text("VALORA by Altera Estudio · info@alteraestudio.es · +34 614 718 804 · Madrid", 105, y+6, {align:"center"});
         doc.setFontSize(8.5);
-        doc.text("Presupuesto preliminar generado a partir de los datos facilitados en la web — no es una oferta ni un presupuesto vinculante.", 105, y+11, {align:"center"});
-        doc.text("Comunicaciones comerciales: " + (comerciales ? "sí" : "no") + ".", 105, y+16, {align:"center"});
-        return y+16;
+        doc.text("Comunicaciones comerciales: " + (comerciales ? "sí" : "no") + ".", 105, y+11, {align:"center"});
+        return y+11;
       }
       // ---------- Página 1 ----------
       var y = 0; bg();
@@ -2517,7 +2825,7 @@ section[id]{scroll-margin-top:104px}
       doc.setFont("times","bold"); doc.setFontSize(24); doc.setTextColor(INK[0],INK[1],INK[2]);
       doc.text("VALORA", L, y);
       doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
-      doc.text("PRESUPUESTO PRELIMINAR DE REFORMA", L, y+6, {charSpace:0.6});
+      doc.text("PRESUPUESTO DE REFORMA", L, y+6, {charSpace:0.6});
       doc.setFont("helvetica","bold"); doc.setFontSize(15); doc.setTextColor(INK[0],INK[1],INK[2]);
       y += 14;
       doc.text(last.tipo === "integral"
@@ -2525,7 +2833,7 @@ section[id]{scroll-margin-top:104px}
         : TIPO_LABEL[last.tipo] + " · Calidad " + CALIDAD_LABEL[last.calidad], L, y);
       doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
       y += 5.5;
-      doc.text("Estimación generada a partir de los datos facilitados en la web · " + fecha, L, y);
+      doc.text(fecha, L, y);
       y = section(y+8, "DATOS DE CONTACTO");
       y = kv(y, "Nombre", nombre);
       y = kv(y, "Email", email);
@@ -2574,13 +2882,14 @@ section[id]{scroll-margin-top:104px}
       doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
       if(last.tipo === "integral"){
         var ivaPctI = Math.round((last.ivaRate||0.10)*100);
-        doc.text("PRESUPUESTO PRELIMINAR — VALOR ÚNICO CON IVA ESTIMADO (" + ivaPctI + " % TENTATIVO)", L+5, y+6, {charSpace:0.4});
+        doc.text("PRESUPUESTO — TOTAL CON IVA (" + ivaPctI + " %)", L+5, y+6, {charSpace:0.4});
         doc.setFont("helvetica","bold"); doc.setFontSize(20);
         doc.text(eur(last.totalConIva), L+5, y+15);
         doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
-        doc.text(eur(last.totalSinIva) + " sin IVA. Valor único preliminar con las condiciones de este documento. El IVA reducido exige cumplir ciertas condiciones; se confirma en la propuesta.", L+5, y+21.5);
+        var sinIvaLineas = doc.splitTextToSize(eur(last.totalSinIva) + " sin IVA, con el alcance y las condiciones descritos en este documento.", W-10);
+        doc.text(sinIvaLineas, L+5, y+21.5);
       } else {
-        doc.text("PRESUPUESTO PRELIMINAR — TOTAL CON IVA ESTIMADO", L+5, y+6, {charSpace:0.4});
+        doc.text("PRESUPUESTO — TOTAL CON IVA", L+5, y+6, {charSpace:0.4});
         doc.setFont("helvetica","bold"); doc.setFontSize(22);
         doc.text(eur(last.totalConIva), L+5, y+15.5);
         doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
@@ -2592,8 +2901,10 @@ section[id]{scroll-margin-top:104px}
       y += boxH + 5;
       if(last.tipo === "integral"){
         y = section(y, "PRESUPUESTO POR CAPÍTULOS");
-        var vals = VALORA_CHAPTERS.map(function(c){ return Math.round(last.totalSinIva*c.w/100); });
-        vals[1] += last.totalSinIva - vals.reduce(function(a,b){ return a+b; }, 0);
+        if(y > 205){ doc.addPage(); bg(); y = 16; }
+        var capsCliente = (last.capitulos && last.capitulos.length) ? last.capitulos
+          : VALORA_CHAPTERS.map(function(c){ return {capitulo:c.n, valorSinIva:Math.round(last.totalSinIva*c.w/100)}; });
+        var vals = capsCliente.map(function(c){ return c.valorSinIva; });
         var cVal = 195;
         doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
         doc.text("CAPÍTULO", L, y);
@@ -2602,9 +2913,10 @@ section[id]{scroll-margin-top:104px}
         doc.line(L, y+2, R, y+2);
         y += 7;
         doc.setFont("helvetica","normal"); doc.setFontSize(9);
-        VALORA_CHAPTERS.forEach(function(c, i){
+        capsCliente.forEach(function(c, i){
+          if(y > 278){ doc.addPage(); bg(); y = 16; }
           doc.setTextColor(INK[0],INK[1],INK[2]);
-          doc.text(c.n, L, y);
+          doc.text(c.capitulo, L, y);
           doc.text(eur(vals[i]), cVal, y, {align:"right"});
           doc.setDrawColor(LINE[0],LINE[1],LINE[2]); doc.setLineWidth(0.2);
           doc.line(L, y+1.8, R, y+1.8);
@@ -2613,11 +2925,18 @@ section[id]{scroll-margin-top:104px}
         doc.setDrawColor(INK[0],INK[1],INK[2]); doc.setLineWidth(0.5);
         doc.line(L, y-3.4, R, y-3.4);
         doc.setFont("helvetica","bold"); doc.setTextColor(INK[0],INK[1],INK[2]);
-        doc.text("Total preliminar (valor único)", L, y);
+        doc.text("Total", L, y);
         doc.text(eur(last.totalSinIva), cVal, y, {align:"right"});
         y += 5;
         doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
-        var note = doc.splitTextToSize("Valor único preliminar calculado por capítulos según lo que has configurado y las condiciones de este documento. Si cambian el alcance, los acabados o las mediciones, el valor se ajusta y te lo comunicamos antes de ejecutar. El presupuesto cerrado, desglosado partida a partida, se concreta tras la visita, la medición y el diseño final.", W);
+        var alcanceNotas = [];
+        if(last.instalaciones){
+          if(last.instalaciones.ventanas === "mantener") alcanceNotas.push("Ventanas: se mantienen las actuales, con protección y remates incluidos.");
+          if(last.instalaciones.calefaccion === "mantener") alcanceNotas.push("Calefacción: se mantiene la actual, con protección y puesta a punto incluidas.");
+          if(last.instalaciones.cocinaIntegral === "mantener") alcanceNotas.push("Cocina: se mantiene la actual.");
+          if(last.instalaciones.armarios === "no") alcanceNotas.push("Armarios: no se incluyen armarios nuevos.");
+        }
+        var note = doc.splitTextToSize(alcanceNotas.join(" "), W);
         doc.text(note, L, y);
         y += note.length*3.8;
       } else {
@@ -2634,16 +2953,15 @@ section[id]{scroll-margin-top:104px}
         y = bullets(y, (last.capitulos||[]).map(function(c){ return c.capitulo + ": " + eur(c.valorSinIva) + " sin IVA"; }));
         y = section(y+2, "CONDICIONES DE ESTE PRECIO");
         y = bullets(y, [
-          "Precio preliminar según lo que has configurado" + (last.alcance ? " y el alcance que nos has contado" : "") + ". El presupuesto detallado se confirma tras visita técnica y medición, sin compromiso.",
+          "Precio según lo que has configurado" + (last.alcance ? " y el alcance que nos has contado" : "") + ", con dirección de obra y coordinación de gremios incluidas.",
           "Se ha considerado el transporte vertical de materiales y escombros utilizando el ascensor o montacargas de la finca. Si fueran necesarios otros medios, no están considerados y se evaluarán en la visita.",
           "No incluye licencias ni tasas municipales, mobiliario suelto ni decoración, ni trabajos derivados de patologías ocultas que puedan aparecer al demoler.",
-          "Reserva sugerida para imprevistos: " + eur(last.reserva) + " sin IVA, no incluida en la cifra anterior."
         ]);
       }
       // ---------- Página 2 ----------
       doc.addPage(); bg();
       y = 16;
-      y = section(y, "QUÉ INCLUYE ESTA ESTIMACIÓN");
+      y = section(y, "QUÉ INCLUYE");
       y = bullets(y, last.tipo === "integral" ? [
         "Proyecto de arquitectura y dirección facultativa",
         "Dirección de obra propia",
@@ -2656,7 +2974,7 @@ section[id]{scroll-margin-top:104px}
       y = section(y+4, "QUÉ NO INCLUYE");
       y = bullets(y, last.tipo === "integral" ? [
         "Licencias y tasas municipales",
-        "Mobiliario y electrodomésticos",
+        "Mobiliario suelto y decoración",
         "Boletines de instalaciones"
       ] : [
         "Licencias ni tasas municipales",
@@ -2668,7 +2986,7 @@ section[id]{scroll-margin-top:104px}
       doc.setFont("helvetica","bold"); doc.setFontSize(9.5);
       var plazoLineas = doc.splitTextToSize(pd.textoCorreo || ("El plazo estimado para la ejecución de tu reforma es de aproximadamente " + (pd.plazoCliente||"") + "."), W-16);
       doc.setFont("helvetica","normal"); doc.setFontSize(9);
-      var plazoSub = doc.splitTextToSize("Plazo referencial aproximado. No es un plazo cerrado.", W-16);
+      var plazoSub = doc.splitTextToSize("Fase previa y obra encadenadas por oficios, con seguimiento por certificaciones.", W-16);
       var callH = 10 + plazoLineas.length*4.6 + plazoSub.length*4.2;
       doc.setFillColor(CREAM2[0],CREAM2[1],CREAM2[2]); doc.rect(L, y, W, callH, "F");
       doc.setFillColor(TERRA[0],TERRA[1],TERRA[2]); doc.rect(L, y, 2.5, callH, "F");
@@ -2679,11 +2997,11 @@ section[id]{scroll-margin-top:104px}
       y += callH + 8;
       y = section(y, "CÓMO SEGUIMOS");
       y = bullets(y, [
-        "Fase 1 — Diseño preliminar: esta estimación orientativa y una primera propuesta de distribución y diseño.",
+        "Fase 1 — Diseño: propuesta de distribución y diseño de tu reforma.",
         "Fase 2 — Reunión y visita: cerramos alcance, materiales y precio cerrado, desglosado partida a partida, con plazo acordado por contrato."
       ]);
       y += 4;
-      var disc = doc.splitTextToSize("Estimación preliminar, orientativa y no vinculante. El presupuesto definitivo, desglosado por partidas, mediciones y precios, junto con el plazo y el alcance acordados, se concreta tras la visita, la medición y el diseño final. Los importes pueden variar según el estado real de la vivienda, las mediciones y los materiales y acabados elegidos.", W-10);
+      var disc = doc.splitTextToSize("Nota: este presupuesto se ha elaborado con los datos facilitados y las condiciones descritas en este documento. Es referencial hasta su validación en la visita técnica a la vivienda, tras la cual se confirmará o se ajustará el importe y el plazo antes de la firma del contrato.", W-10);
       var discH = disc.length*5+8;
       doc.setDrawColor(TERRA[0],TERRA[1],TERRA[2]); doc.setLineWidth(0.5);
       doc.rect(L, y, W, discH);
@@ -2756,32 +3074,34 @@ section[id]{scroll-margin-top:104px}
       y=d.row(y,"Tipo / gama",null,TIPO_LABEL[last.tipo]+" · "+CALIDAD_LABEL[last.calidad]);
       y=d.row(y,"Generado automaticamente al enviar",null,fecha);
       if(last.ambientesTexto) y=d.para(y+2,"Ambientes asumidos: "+last.ambientesTexto);
-      var total=last.totalSinIva, ind=(last.indirectoInterno&&last.indirectoInterno.total)||0;
-      var base=total/1.32, gg=base*0.13, ben=base*0.09, imp=base*0.10, directo=base-ind;
-      var caps = last.tipo==="integral"
-        ? VALORA_CHAPTERS.map(function(c){ return {n:c.n,v:directo*c.w/100}; })
-        : (last.capitulos||[]).map(function(c){ return {n:c.capitulo,v:directo*(c.valorSinIva/Math.max(1,total))}; });
-      var sumaCaps=caps.reduce(function(s,c){return s+c.v;},0);
-      if(caps.length) caps[0].v += directo-sumaCaps;
-      y=d.section(y+4,"CAPITULOS (COSTE DIRECTO)");
-      caps.forEach(function(c,i){ y=d.row(y,(i+1)+". "+c.n,null,eur(c.v)); });
-      y=d.row(y,"Subtotal coste directo",null,eur(directo),true);
+      var pd=last.precioDetalle;
+      if(!pd){ y=d.para(y+4,"Sin detalle de precios del motor."); return doc.output("blob"); }
+      y=d.para(y+2,"Base de precios Altera v"+pd.versionBase+": cantidades del piso modelo x precios unitarios de coste directo (BC3 Madrid act.2026 + fichas + mercado, fuente y fecha por precio en la base). Alcance completo interno; lo retirado por el cliente va marcado y descontado con formula asimetrica.");
+      y=d.section(y+4,"PARTIDAS (CANTIDAD x PRECIO UNITARIO = COSTE DIRECTO)");
+      var capActual="";
+      pd.detalle.forEach(function(p){
+        if(p.capitulo!==capActual){ capActual=p.capitulo; y=d.row(y,capActual.toUpperCase(),null,null,true); }
+        var etiqueta=p.concepto+(p.ejecutada?"":"  [RETIRADA por alcance cliente]");
+        y=d.row(y,etiqueta,p.cantidad+" "+p.unidad+" x "+eur(p.precioUnitario),eur(p.importe));
+      });
+      y=d.row(y,"Coste directo ejecutado",null,eur(pd.directo),true);
+      if(pd.directoRetirado>0) y=d.row(y,"Coste directo retirado por alcance (descontado)",null,eur(pd.directoRetirado));
       y=d.section(y+4,"INDIRECTOS, GASTOS GENERALES, BENEFICIO E IMPREVISTOS");
-      var ii=last.indirectoInterno||{};
-      y=d.row(y,"Supervision ("+(ii.diasObra||0)+" dias utiles)",null,eur(ii.supervision||0));
-      y=d.row(y,"Seguros",null,eur(ii.seguros||0));
-      y=d.row(y,"Medios auxiliares",null,eur(ii.mediosAuxiliares||0));
-      y=d.row(y,"Indirectos por plazo",null,eur(ind),true);
-      y=d.row(y,"Gastos generales 13 % (provisional)",null,eur(gg));
-      y=d.row(y,"Beneficio 9 % (provisional)",null,eur(ben));
-      y=d.row(y,"Imprevistos 10 % (provisional)",null,eur(imp));
-      y=d.row(y,"TOTAL SIN IVA (valor unico cliente)",null,eur(total),true);
-      y=d.row(y,"TOTAL CON IVA ESTIMADO",null,eur(last.totalConIva),true);
+      y=d.row(y,"Indirectos por plazo ("+pd.diasObra+" dias utiles x 94 EUR)",null,eur(pd.indirectos));
+      y=d.row(y,"Base (directo + indirectos)",null,eur(pd.base),true);
+      y=d.row(y,"Gastos generales "+Math.round(pd.gastosGeneralesPct*100)+" %",null,eur(pd.gastosGenerales));
+      y=d.row(y,"Beneficio "+(pd.beneficioPct*100).toFixed(1)+" % (tramo por monto)",null,eur(pd.beneficio));
+      if(pd.beneficioRetenido>0) y=d.row(y,"Beneficio retenido sobre alcance retirado (50 %)",null,eur(pd.beneficioRetenido));
+      y=d.row(y,"Imprevistos "+Math.round(pd.imprevistosPct*100)+" % (rango/riesgo)",null,eur(pd.imprevistos));
+      y=d.row(y,"TOTAL SIN IVA (valor unico cliente)",null,eur(last.totalSinIva),true);
+      y=d.row(y,"TOTAL CON IVA",null,eur(last.totalConIva),true);
+      y=d.section(y+4,"CAPITULOS A PRECIO DE VENTA (LO QUE VE EL CLIENTE)");
+      (last.capitulos||[]).forEach(function(c){ y=d.row(y,c.capitulo,null,eur(c.valorSinIva)); });
       y=d.section(y+4,"FICHAS DE MARCAS Y MODELOS ASUMIDOS");
       var f=FICHAS_GAMA[last.calidad]||FICHAS_GAMA.media;
       y=d.para(y,f.cocina); y=d.para(y,f.bano);
       y=d.para(y,"Ficha de la solicitud: "+(last.ficha||"—")+". Marcas y modelos asumidos segun gama; se confirman con el cliente antes de cerrar.");
-      y=d.para(y+2,"Aviso: cantidades y precios derivados de la referencia interna y del planeamiento, sin diseno asociado todavia. Cualquier dato sin diseno es preliminar; el cerrado nace tras visita, diseno y acabados aprobados.");
+      y=d.para(y+2,"Aviso interno: cantidades del piso modelo sin diseno asociado todavia; el cerrado nace tras visita, diseno y acabados aprobados. Precios marcados pendiente de actualizacion en la base van en segunda ronda.");
       return doc.output("blob");
     }catch(err){ return null; }
   }
@@ -2857,6 +3177,33 @@ section[id]{scroll-margin-top:104px}
         ambientesMarcados:last.ambientesMarcados,tipologia:tipologiaBase}, new Date());
       last.plazo = last.plazoDetalle.texto;
       last.indirectoInterno = indirectosPorPlazo(last.plazoDetalle.diasObra);
+      // Precio con los días de obra del planeamiento al enviar
+      try{
+        var m2CocinaEnv = last.cocinaCfg ? (VALORA_CONFIG_PROVISIONAL.superficieCocinaM2[last.cocinaCfg.tamano] || 10) : 10;
+        var nAmbEnv = (last.ambientes||[]).reduce(function(s,a){return s+a.cantidad;},0);
+        last.precioDetalle = calcularConPrecios({tipo:last.tipo,calidad:last.calidad,
+          m2:last.m2,m2Terraza:last.m2Terraza,dormitorios:last.dormitorios,banos:last.banos,
+          ambientes:nAmbEnv,cocinaMl:Math.max(2.4,m2CocinaEnv*0.55),cocinaM2:m2CocinaEnv,
+          antiguedad:last.antiguedad,zona:last.zona,acceso:last.acceso,
+          banosConfig:last.banosConfig,instalaciones:last.instalaciones},
+          last.plazoDetalle.diasObra);
+        last.totalSinIva = last.precioDetalle.totalSinIva;
+        last.totLow = last.totalSinIva; last.totHigh = last.totalSinIva;
+        last.reserva = last.precioDetalle.imprevistos;
+        last.capitulos = last.precioDetalle.capitulos;
+        if(last.tipo === "integral"){
+          last.totalConIva = Math.round(last.totalSinIva*(1+(last.ivaRate||0.10)));
+        } else {
+          var dC=0,dB=0;
+          last.precioDetalle.detalle.forEach(function(d){ if(!d.ejecutada) return;
+            if(d.grupo==="cocina") dC+=d.importe; else dB+=d.importe; });
+          last.cocinaSinIva = Math.round(last.totalSinIva*dC/Math.max(1,dC+dB));
+          last.banosSinIva = last.totalSinIva-last.cocinaSinIva;
+          if(last.tipo==="cocina"){last.cocinaSinIva=last.totalSinIva;last.banosSinIva=0;}
+          if(last.tipo==="bano"){last.banosSinIva=last.totalSinIva;last.cocinaSinIva=0;}
+          last.totalConIva = Math.round(last.cocinaSinIva*1.21 + last.banosSinIva*(1+ivaBanoRate(last.calidad,last.uso)));
+        }
+      }catch(err){}
       last.indirectoInterno.nota = "Indirecto ligado al plazo calculado al enviar, ya incluido en el número preliminar todo incluido: no sumar otra vez al cliente. Provisional.";
     }
     e.preventDefault();
@@ -2954,7 +3301,7 @@ section[id]{scroll-margin-top:104px}
       fd.append("m2_interior", last.m2Interior != null ? String(last.m2Interior) : ""); fd.append("m2_terraza", last.m2Terraza != null ? String(last.m2Terraza) : "");
       fd.append("tamano_integral", last.tamanoIntegralLabel || "");
       fd.append("superficie_afectada", String(last.afectada)); fd.append("superficies_asumidas", last.supAsumidas || "");
-      fd.append("calidad", CALIDAD_LABEL[last.calidad]); fd.append("antiguedad", ANTIGUEDAD_LABEL[last.antiguedad]);
+      fd.append("calidad", last.calidad === "basica" ? "básica" : last.calidad); fd.append("antiguedad", ANTIGUEDAD_LABEL[last.antiguedad]);
       fd.append("ubicacion", ZONA_LABEL[last.zona]); fd.append("cp", last.cp || "");
       fd.append("inicio", INICIO_LABEL[last.inicio] || "—");
       fd.append("uso", USO_LABEL[last.uso] || "—");
