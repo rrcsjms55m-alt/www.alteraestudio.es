@@ -1165,6 +1165,7 @@ section{padding:0}
               <div class="pills" role="radiogroup" aria-label="Gama · fricción">
                 <label><input type="radio" name="calidad" value="basica" /><span class="pill">Económica · stock, entrega rápida</span></label>
                 <label><input type="radio" name="calidad" value="media" checked /><span class="pill">Media</span></label>
+                <label><input type="radio" name="calidad" value="superior" /><span class="pill">Superior</span></label>
                 <label><input type="radio" name="calidad" value="alta" /><span class="pill">Alta / lujo · a medida e importado, todo más lento</span></label>
               </div>
               <p class="desc-calidad" id="descCalidad"></p>
@@ -1242,7 +1243,7 @@ section{padding:0}
           </div>
           <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="leadHoneypot">No rellenar este campo</label><input id="leadHoneypot" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
           <div class="priv">
-            <label class="check"><input type="checkbox" id="privRequired" name="privacidad" required /><span><strong>Obligatoria:</strong> acepto el tratamiento de mis datos para gestionar y contestar mi solicitud de presupuesto (gestión precontractual, art. 6.1.b RGPD). Sin marcar esta casilla, el formulario no se puede enviar.</span></label>
+            <label class="check"><input type="checkbox" id="privRequired" name="privacidad" required checked /><span><strong>Obligatoria:</strong> acepto el tratamiento de mis datos para gestionar y contestar mi solicitud de presupuesto (gestión precontractual, art. 6.1.b RGPD). Sin marcar esta casilla, el formulario no se puede enviar.</span></label>
             <label class="check"><input type="checkbox" id="privMarketing" name="comerciales" /><span><strong>Opcional:</strong> acepto recibir comunicaciones comerciales de Altera Estudio. Podrás darte de baja fácilmente en cualquier momento.</span></label>
           </div>
           <div style="margin-top:1rem">
@@ -1286,8 +1287,9 @@ section{padding:0}
 <script>
 (function(){
   "use strict";
-  var RANGES = { basica:[450,625], media:[625,940], alta:[940,1250] };
-  var CALIDAD_LABEL = { basica:"económica · stock, entrega rápida", media:"media", alta:"alta / lujo · a medida e importado, todo más lento" };
+  /* Superior: precio NO cerrado en ficha (14/12/2026); valor derivado interno = media geométrica media-alta, declarado, pendiente de cierre con ficha propia. */
+  var RANGES = { basica:[450,625], media:[625,940], superior:[767,1084], alta:[940,1250] };
+  var CALIDAD_LABEL = { basica:"básica · stock, entrega rápida", media:"media", superior:"superior", alta:"alta / lujo · a medida e importado, todo más lento" };
   var ANTIGUEDAD_FACTOR = { "pre1950":1.15, "1950-1979":1.10, "1980-1999":1.05, "2000-2014":1.02, "2015+":1.00, "menos-2":1.00 };
   var ANTIGUEDAD_LABEL = { "pre1950":"antes de 1950", "1950-1979":"1950 – 1979", "1980-1999":"1980 – 1999", "2000-2014":"2000 – 2014", "2015+":"2015 o posterior", "menos-2":"Menos de 2 años" };
   var ZONA_FACTOR = { norte:1.00, centro:1.05, area:0.97, fuera:1.00 };
@@ -1296,39 +1298,42 @@ section{padding:0}
   // Motor de parciales con número único (12/12/2026): precios unitarios
   // llave en mano sin IVA del estudio por partidas 11/12/2026. La integral
   // sigue en rango con RANGES. Imprevistos: reserva aparte, no sumada.
-  var COCINA_BASE = { basica:9500, media:13800, alta:20500 };
-  var BANO_BASE = { basica:5900, media:8100, alta:12800 };
-  var BANO_ADICIONAL = { basica:5200, media:7300, alta:11700 };
+  var COCINA_BASE = { basica:9500, media:13800, superior:16800, alta:20500 };
+  var BANO_BASE = { basica:5900, media:8100, superior:10200, alta:12800 };
+  var BANO_ADICIONAL = { basica:5200, media:7300, superior:9200, alta:11700 };
   var BANO_TIPO_FACTOR = { aseo:0.45, ducha:1.00, banera:1.05, personalizado:1.00 };
   var BANO_TIPO_LABEL = { aseo:"Aseo de cortesía", ducha:"Baño con ducha", banera:"Baño con bañera", personalizado:"Baño personalizado" };
   var BANO_MOVER_DESAGUES = 850, BANO_REMOCION = 600;
   var BANO_EXTRA_PRECIO = { "suelo-radiante":600, "toallero-electrico":300 };
   var BANO_EXTRA_LABEL = { "suelo-radiante":"Suelo radiante eléctrico", "toallero-electrico":"Toallero eléctrico" };
-  var DESCUENTO_COMBO = { basica:500, media:600, alta:750 };
-  var COCINA_TAMANO = { pequena:{basica:8100,media:11700,alta:17300,m2:6}, mediana:{basica:9500,media:13800,alta:20500,m2:10}, grande:{basica:11300,media:16600,alta:24800,m2:15}, "muy-grande":null };
+  var DESCUENTO_COMBO = { basica:500, media:600, superior:675, alta:750 };
+  var COCINA_TAMANO = { pequena:{basica:8100,media:11700,superior:14200,alta:17300,m2:6}, mediana:{basica:9500,media:13800,superior:16800,alta:20500,m2:10}, grande:{basica:11300,media:16600,superior:20300,alta:24800,m2:15}, "muy-grande":null };
   var COCINA_TAMANO_LABEL = { pequena:"Pequeña (unos 6 m²)", mediana:"Mediana (6 a 15 m²)", grande:"Grande (15 a 25 m²)", "muy-grande":"Muy grande (más de 25 m²)" };
   var FACTOR_MUY_GRANDE = 1.40;
   var ACABADO_PCT = { mate:0, lacado:0.025, madera:0.04 };
   var ACABADO_LABEL = { mate:"Mate", lacado:"Lacado", madera:"Madera" };
   var ENCIMERA_PCT = { laminada:0, cuarzo:0.03, granito:0.045, porcelanica:0.06 };
   var ENCIMERA_LABEL = { laminada:"Laminada", cuarzo:"Cuarzo", granito:"Granito", porcelanica:"Porcelánica" };
-  var REFERENCIA_NIVEL = { basica:{acabado:"mate",encimera:"laminada"}, media:{acabado:"mate",encimera:"cuarzo"}, alta:{acabado:"lacado",encimera:"porcelanica"} };
+  var REFERENCIA_NIVEL = { basica:{acabado:"mate",encimera:"laminada"}, media:{acabado:"mate",encimera:"cuarzo"}, superior:{acabado:"lacado",encimera:"granito"}, alta:{acabado:"lacado",encimera:"porcelanica"} };
   var ANTIGUEDAD_FACTOR_PARCIAL = { "pre1950":1.06, "1950-1979":1.04, "1980-1999":1.02, "2000-2014":1.01, "2015+":1.00, "menos-2":1.00 };
   var ACCESO_FACTOR = { "con-ascensor":1.00, "sin-ascensor-baja":1.08, "sin-ascensor-alta":1.15 };
   var ACCESO_LABEL = { "con-ascensor":"Planta baja o piso con ascensor", "sin-ascensor-baja":"Sin ascensor, hasta 3ª planta", "sin-ascensor-alta":"Sin ascensor, 4ª planta o más" };
   var DESC_BANO = {
     basica:"Baño completo en gama económica: inodoro al suelo, lavabo con encimera y mueble económicos, grifería estándar, plato de ducha y mampara sencilla, espejo simple y alicatado en zona de agua. Incluye remoción del baño existente y eliminación de escombros.",
     media:"Baño completo en gama media: inodoro al suelo o suspendido según instalación, lavabo con encimera y mueble de gama media, grifería monomando de marca reconocida, plato de ducha y mampara, espejo con luz y porcelánico en suelo y paredes. Incluye remoción del baño existente y eliminación de escombros.",
+    superior:"Baño completo en gama superior: inodoro suspendido o al suelo según instalación, lavabo con encimera y mueble de gama superior, grifería termostática de marca reconocida, plato de ducha y mampara, espejo con luz y porcelánico de gran formato. Incluye remoción del baño existente y eliminación de escombros.",
     alta:"Baño completo en gama alta / lujo: inodoro suspendido, lavabo con encimera y mueble de gama alta, grifería termostática, plato de ducha y mampara a medida, espejo con luz y desempañante y porcelánico de gran formato. Incluye remoción del baño existente y eliminación de escombros."
   };
   var DESC_COCINA = {
     basica:"Cocina completa en gama económica: muebles, encimera y electrodomésticos económicos, fregadero y grifo estándar, alicatado de frente y suelo nuevo. Incluye remoción de la cocina existente y eliminación de escombros.",
     media:"Cocina completa en gama media: muebles y encimera de gama media, electrodomésticos de marca reconocida, fregadero y grifo monomando, alicatado de frente y suelo nuevo. Incluye remoción de la cocina existente y eliminación de escombros.",
+    superior:"Cocina completa en gama superior: muebles lacados y encimera de granito, electrodomésticos de gama superior, fregadero y grifo de marca reconocida, revestimientos y suelo de gran formato. Incluye remoción de la cocina existente y eliminación de escombros.",
     alta:"Cocina completa en gama alta / lujo: muebles y encimera de gama alta, electrodomésticos superiores, fregadero y grifo de gama alta, revestimientos y suelo de gran formato. Incluye remoción de la cocina existente y eliminación de escombros."
   };
   var DESC_INTEGRAL = {
     basica:"Reforma integral en gama económica: acabados esenciales y funcionales en toda la vivienda, cocina y baños completos de gama económica. Incluye demoliciones y gestión de residuos.",
     media:"Reforma integral en gama media: acabados equilibrados y duraderos en toda la vivienda, cocina y baños completos de gama media. Incluye demoliciones y gestión de residuos.",
+    superior:"Reforma integral en gama superior: acabados excelentes donde la mano los nota en toda la vivienda, cocina y baños completos de gama superior. Incluye demoliciones y gestión de residuos.",
     alta:"Reforma integral en gama alta / lujo: acabados superiores en toda la vivienda, cocina y baños completos de gama alta. Incluye demoliciones y gestión de residuos."
   };
   function ajusteCocinaPct(calidad, acabado, encimera){
@@ -1493,8 +1498,8 @@ section{padding:0}
     },
     // Friccion de gama: multiplica oficios sensibles a suministro/medida
     // y la espera de pedidos en fase previa (dias utiles, provisional).
-    friccionGama: { basica:0.96, media:1, alta:1.09 },
-    esperaPedidosDias: { basica:4, media:9, alta:17 },
+    friccionGama: { basica:0.96, media:1, superior:1.045, alta:1.09 },
+    esperaPedidosDias: { basica:4, media:9, superior:13, alta:17 },
     superficieCocinaM2: { pequena:6, mediana:10, grande:15, "muy-grande":21 },
     superficieBanoM2: 5,
     // Factor de capítulo por gama (ficha de acabados con marcas por dentro;
@@ -1570,7 +1575,7 @@ var PRECIOS_ALTERA = {"demolicion_integral_m2": {"concepto": "Demolición integr
 function precioUnitario(clave, gama) {
   var p = PRECIOS_ALTERA[clave];
   if (!p) throw new Error("Precio no encontrado en base Altera: " + clave);
-  var v = p[gama] != null ? p[gama] : p.media;
+  var v = p[gama] != null ? p[gama] : (gama==="superior" && p.media!=null && p.alta!=null ? Math.sqrt(p.media*p.alta) : p.media); // superior derivado declarado, ficha no cerrada
   if (v == null) throw new Error("Precio sin gama " + gama + ": " + clave);
   return v;
 }
@@ -2450,7 +2455,7 @@ if (typeof module !== "undefined" && module.exports) {
   var GAMA_VALORA = {
     basica:  { calidad:"basica", acabado:"mate",   encimera:"laminada" },
     media:   { calidad:"media",  acabado:"mate",   encimera:"cuarzo" },
-    superior:{ calidad:"media",  acabado:"lacado", encimera:"granito" },
+    superior:{ calidad:"superior", acabado:"lacado", encimera:"granito" },
     alta:    { calidad:"alta",   acabado:"lacado", encimera:"porcelanica" }
   };
   function marcarRadio(nombre, valor){
@@ -2779,6 +2784,8 @@ if (typeof module !== "undefined" && module.exports) {
             bano:"AE-BANO-BASICA-01: sanitarios y griferia de gama basica, mampara sencilla incluida."},
     media:{cocina:"AE-COCINA-MEDIA-01: IKEA METOD/BODBYN, encimera cuarzo Compac, Bosch/Balay, Grohe, Teka.",
            bano:"AE-BANO-MEDIA-01: Roca The Gap Square, Salgar Vima, Grohe BauEdge + Grohtherm 800, Fiora Silex, Pamesa."},
+    superior:{cocina:"AE-COCINA-SUPERIOR-01 (ficha pendiente de cierre; valor derivado interno media-alta): muebles lacados, encimera granito, electrodomésticos gama superior.",
+            bano:"AE-BANO-SUPERIOR-01 (ficha pendiente de cierre; valor derivado interno media-alta): grifería termostática, mampara, espejo con luz, porcelánico gran formato."},
     alta:{cocina:"AE-COCINA-ALTA-01: Siemens iQ700, Bosch Serie 8, Dekton, Franke, Grohe Essence.",
           bano:"AE-BANO-ALTA-01: Geberit Duofix + Roca Inspira, Fiora Elax, Decorban Esmeralda, Roca Prisma, espejo Osna LED antivaho."}
   };
