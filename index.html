@@ -62,7 +62,7 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "¿Cuánto cuesta reformar un piso en Madrid?", "acceptedAnswer": { "@type": "Answer", "text": "Depende de la superficie, el estado de la vivienda, la distribución, la calidad de acabados y la ubicación; por eso Altera Estudio no publica una tarifa única. Con VALORA by Altera Estudio recibes por email una estimación preliminar, detallada y no vinculante, elaborada a partir de los datos que facilitas. El presupuesto definitivo se cierra tras visita y medición. Incluye proyecto de arquitectura y dirección facultativa; no incluye licencias, tasas municipales ni mobiliario, y la estimación es sin IVA." } },
+    { "@type": "Question", "name": "¿Cuánto cuesta reformar un piso en Madrid?", "acceptedAnswer": { "@type": "Answer", "text": "Depende de la superficie, el estado de la vivienda, la distribución, la calidad de acabados y la ubicación; por eso Altera Estudio no publica una tarifa única. Con VALORA by Altera Estudio recibes por email una estimación preliminar, detallada y no vinculante, elaborada a partir de los datos que facilitas. El presupuesto definitivo se cierra tras visita y medición. Incluye diseño y dirección de obra; no incluye licencias, tasas municipales ni mobiliario, y la estimación es sin IVA." } },
     { "@type": "Question", "name": "¿Cuánto dura una reforma integral?", "acceptedAnswer": { "@type": "Answer", "text": "No hay un plazo fijo publicado: al enviar tu solicitud en VALORA se hace un planeamiento automático según tamaño, ambientes, gama e instalaciones, y recibes por email las fechas preliminares que bote el motor en ese momento. El plazo definitivo solo se fija con el diseño final, tras visita y medición." } },
     { "@type": "Question", "name": "¿Qué incluye el presupuesto de Altera Estudio?", "acceptedAnswer": { "@type": "Answer", "text": "Diseño y dirección de obra, planos, mediciones y calidades por escrito y presupuesto detallado por partidas, mediciones y precios acordados. El plazo se acuerda por contrato, junto con el calendario de obra, el seguro y las garantías. No incluye licencias, tasas municipales ni mobiliario y decoración." } },
     { "@type": "Question", "name": "¿En qué zonas de Madrid trabaja Altera Estudio?", "acceptedAnswer": { "@type": "Answer", "text": "Especialistas en la zona norte — Virgen del Cortijo / Fuente de la Mora, Hortaleza — y reformas en Madrid capital y su área metropolitana. Obras realizadas (solo lugares, sin montos ni clientes): Mirasierra, San Sebastián de los Reyes, Pacífico (Madrid) y Patalavaca (Canarias)." } },
@@ -1273,7 +1273,7 @@ section[id]{scroll-margin-top:104px}
                 <label><input type="radio" name="uso" value="vender" /><span class="pill">Para venderla</span></label>
               </div>
             </fieldset>
-            <p class="hint" id="ivaLine">IVA: 10 % (de manera tentativa).</p>
+            <p class="hint" id="ivaLine">IVA: 10 %.</p>
 
             <fieldset class="field">
               <legend>Antigüedad de la finca</legend>
@@ -1283,6 +1283,7 @@ section[id]{scroll-margin-top:104px}
                 <label><input type="radio" name="antiguedad" value="1980-1999" /><span class="pill">1980 – 1999</span></label>
                 <label><input type="radio" name="antiguedad" value="2000-2014" /><span class="pill">2000 – 2014</span></label>
                 <label><input type="radio" name="antiguedad" value="2015+" checked /><span class="pill">2015 o posterior</span></label>
+                <label><input type="radio" name="antiguedad" value="menos-2" /><span class="pill">Menos de 2 años</span></label>
               </div>
               <p class="hint">Cuanto más antigua es la finca, más pesan instalaciones, saneamiento y posibles patologías sin diagnosticar: la estimación lo tiene en cuenta y se confirma en visita.</p>
             </fieldset>
@@ -1490,8 +1491,8 @@ section[id]{scroll-margin-top:104px}
           <p style="color:var(--ink-2);margin:0">Cada especialidad — el proyecto, las mediciones, el presupuesto, el diseño de interiores y la dirección de obra — la ejecuta el profesional encargado de ella. Y antes de que nada llegue a obra, lo revisamos, lo filtramos y lo compatibilizamos todo: que el proyecto, las partidas y lo que se ejecuta digan lo mismo, para que en obra no haya sorpresas.</p>
         </article>
         <article>
-          <h3>Un proceso claro en 12 pasos</h3>
-          <p style="color:var(--ink-2);margin:0">De la reunión inicial a la revisión y entrega final, cada etapa tiene su plazo: anteproyecto en los primeros pasos, presupuesto preliminar, definición de acabados en tres reuniones presenciales, y proyecto y presupuesto final antes de firmar el contrato y pedir las licencias.</p>
+          <h3>Un proceso claro, paso a paso</h3>
+          <p style="color:var(--ink-2);margin:0">De la primera reunión a la entrega: diseño según tu reforma, acabados aprobados contigo, precio cerrado y desglosado antes de firmar, y obra dirigida con seguimiento de coste, plazo y calidades.</p>
         </article>
       </div>
     </div>
@@ -1522,7 +1523,7 @@ section[id]{scroll-margin-top:104px}
       </details>
       <details>
         <summary>¿Qué no incluye el presupuesto?</summary>
-        <p>No incluye licencias, tasas municipales ni mobiliario y decoración. El proyecto de arquitectura y la dirección facultativa sí están incluidos en el presupuesto.</p>
+        <p>No incluye licencias, tasas municipales ni mobiliario y decoración. El diseño y la dirección de obra sí están incluidos en el presupuesto.</p>
       </details>
       <details>
         <summary>¿En qué zonas de Madrid trabaja Altera Estudio?</summary>
@@ -1585,8 +1586,8 @@ section[id]{scroll-margin-top:104px}
   "use strict";
   var RANGES = { basica:[450,625], media:[625,940], alta:[940,1250] };
   var CALIDAD_LABEL = { basica:"económica · stock, entrega rápida", media:"media", alta:"alta / lujo · a medida e importado, todo más lento" };
-  var ANTIGUEDAD_FACTOR = { "pre1950":1.15, "1950-1979":1.10, "1980-1999":1.05, "2000-2014":1.02, "2015+":1.00 };
-  var ANTIGUEDAD_LABEL = { "pre1950":"antes de 1950", "1950-1979":"1950 – 1979", "1980-1999":"1980 – 1999", "2000-2014":"2000 – 2014", "2015+":"2015 o posterior" };
+  var ANTIGUEDAD_FACTOR = { "pre1950":1.15, "1950-1979":1.10, "1980-1999":1.05, "2000-2014":1.02, "2015+":1.00, "menos-2":1.00 };
+  var ANTIGUEDAD_LABEL = { "pre1950":"antes de 1950", "1950-1979":"1950 – 1979", "1980-1999":"1980 – 1999", "2000-2014":"2000 – 2014", "2015+":"2015 o posterior", "menos-2":"Menos de 2 años" };
   var ZONA_FACTOR = { norte:1.00, centro:1.05, area:0.97, fuera:1.00 };
   var ZONA_LABEL = { norte:"Norte de Madrid", centro:"Madrid centro y resto de la capital", area:"Área metropolitana", fuera:"Fuera de Madrid" };
   var CP_FACTOR = { "28046":1.05, "28760":1.05, "28100":1.05, "28004":1.10, "28001":1.10, "28006":1.10, "28014":1.10, "28010":1.10, "28015":1.10 };
@@ -1610,7 +1611,7 @@ section[id]{scroll-margin-top:104px}
   var ENCIMERA_PCT = { laminada:0, cuarzo:0.03, granito:0.045, porcelanica:0.06 };
   var ENCIMERA_LABEL = { laminada:"Laminada", cuarzo:"Cuarzo", granito:"Granito", porcelanica:"Porcelánica" };
   var REFERENCIA_NIVEL = { basica:{acabado:"mate",encimera:"laminada"}, media:{acabado:"mate",encimera:"cuarzo"}, alta:{acabado:"lacado",encimera:"porcelanica"} };
-  var ANTIGUEDAD_FACTOR_PARCIAL = { "pre1950":1.06, "1950-1979":1.04, "1980-1999":1.02, "2000-2014":1.01, "2015+":1.00 };
+  var ANTIGUEDAD_FACTOR_PARCIAL = { "pre1950":1.06, "1950-1979":1.04, "1980-1999":1.02, "2000-2014":1.01, "2015+":1.00, "menos-2":1.00 };
   var ACCESO_FACTOR = { "con-ascensor":1.00, "sin-ascensor-baja":1.08, "sin-ascensor-alta":1.15 };
   var ACCESO_LABEL = { "con-ascensor":"Planta baja o piso con ascensor", "sin-ascensor-baja":"Sin ascensor, hasta 3ª planta", "sin-ascensor-alta":"Sin ascensor, 4ª planta o más" };
   var DESC_BANO = {
@@ -1647,9 +1648,22 @@ section[id]{scroll-margin-top:104px}
     if(bloque.distribucion === "cambiar") total += BANO_MOVER_DESAGUES*cantidad;
     return total;
   }
-  function ivaBanoRate(calidad, uso){
-    if(uso==="alquiler-temporada" || uso==="vender" || calidad==="alta") return 0.21;
-    return 0.10;
+  // IVA desde las respuestas del formulario (14/12/2026): reducido 10 %
+  // solo si uso vivienda propia/alquiler habitual + finca >= 2 años +
+  // tipo integral o solo baños (materiales baño ficha media 1.828/8.100 =
+  // 23 % y alta 3.578/12.800 = 28 %, bajo el 40 %). Cocina y mixto 21 %
+  // porque los materiales superan el 40 %. Venta/temporada/empresa o
+  // finca < 2 años: 21 %.
+  function ivaInfo(tipo, uso, antiguedad){
+    var usoOk = (uso==="vivir" || uso==="alquiler-habitual");
+    var antigOk = antiguedad !== "menos-2";
+    if(tipo==="cocina" || tipo==="cocina-banos") return { rate:0.21, motivo:"21 %: en cocina los materiales superan el 40 % de la base, no aplica el tipo reducido." };
+    if(!usoOk) return { rate:0.21, motivo:"21 %: el uso declarado no es vivienda propia ni alquiler habitual." };
+    if(!antigOk) return { rate:0.21, motivo:"21 %: la finca tiene menos de 2 años." };
+    return { rate:0.10, motivo:"10 %: vivienda propia o alquiler habitual, finca de 2 años o más y materiales bajo el 40 %." };
+  }
+  function ivaBanoRate(calidad, uso, antiguedad){
+    return ivaInfo("bano", uso, antiguedad).rate;
   }
   // Número único de parcial. Devuelve total sin IVA redondeado a la centena,
   // total con IVA por componentes (cocina 21 %, baño según calidad/uso) y
@@ -1674,7 +1688,7 @@ section[id]{scroll-margin-top:104px}
       var residuo = totalSinIva - cocinaSinIva - banosSinIva;
       if(cocina > 0) cocinaSinIva += residuo; else banosSinIva += residuo;
     }
-    var totalConIva = Math.round(cocinaSinIva*1.21 + banosSinIva*(1+ivaBanoRate(e.calidad, e.uso)));
+    var totalConIva = Math.round(totalSinIva*(1+ivaInfo(e.tipo, e.uso, e.antiguedad).rate));
     var reserva = Math.round(totalSinIva * e.imp);
     return { totalSinIva:totalSinIva, totalConIva:totalConIva, cocinaSinIva:cocinaSinIva, banosSinIva:banosSinIva, reserva:reserva };
   }
@@ -1696,7 +1710,7 @@ section[id]{scroll-margin-top:104px}
   var USO_IVA = { "vivir":0.10, "alquiler-habitual":0.10, "alquiler-temporada":0.21, "vender":0.21 };
   var CHAPTERS = {
     "integral":[
-      "Proyecto de arquitectura y dirección facultativa",
+      "Diseño y dirección de obra",
       "Demoliciones y gestión de residuos",
       "Albañilería y tabiquería",
       "Fontanería y saneamiento",
@@ -1707,7 +1721,7 @@ section[id]{scroll-margin-top:104px}
       "Pintura y acabados"
     ],
     "cocina-banos":[
-      "Proyecto de arquitectura y dirección facultativa",
+      "Diseño y dirección de obra",
       "Demoliciones y gestión de residuos",
       "Albañilería y alicatados",
       "Fontanería y saneamiento",
@@ -1717,7 +1731,7 @@ section[id]{scroll-margin-top:104px}
       "Pintura y acabados"
     ],
     "cocina":[
-      "Proyecto de arquitectura y dirección facultativa",
+      "Diseño y dirección de obra",
       "Demoliciones y gestión de residuos",
       "Albañilería y alicatados",
       "Fontanería y saneamiento",
@@ -1727,7 +1741,7 @@ section[id]{scroll-margin-top:104px}
       "Pintura y acabados"
     ],
     "bano":[
-      "Proyecto de arquitectura y dirección facultativa",
+      "Diseño y dirección de obra",
       "Demoliciones y gestión de residuos",
       "Albañilería y alicatados",
       "Fontanería y saneamiento",
@@ -2517,7 +2531,7 @@ if (typeof module !== "undefined" && module.exports) {
     var inicio = inicioEl ? inicioEl.value : "2-3-meses";
     var usoEl = document.querySelector('input[name="uso"]:checked');
     var uso = usoEl ? usoEl.value : "vivir";
-    var ivaRate = USO_IVA[uso] || 0.10;
+    var iva = ivaInfo(tipo, uso, antiguedad); var ivaRate = iva.rate; var ivaMotivo = iva.motivo;
     var cpRaw = document.getElementById("cp").value.replace(/\D/g,"");
     var cpValido = /^[0-9]{5}$/.test(cpRaw);
     var range = RANGES[calidad];
@@ -2630,22 +2644,14 @@ if (typeof module !== "undefined" && module.exports) {
       banosSinIva = totalSinIva - cocinaSinIva;
       if(tipo === "cocina"){ cocinaSinIva = totalSinIva; banosSinIva = 0; }
       if(tipo === "bano"){ banosSinIva = totalSinIva; cocinaSinIva = 0; }
-      totalConIva = Math.round(cocinaSinIva*1.21 + banosSinIva*(1+ivaBanoRate(calidad, uso)));
+      totalConIva = Math.round(totalSinIva*(1+ivaRate));
       var precioDetalleIntegral = precioCalcP;
       totLow = totalSinIva; totHigh = totalSinIva;
       supAsumidas = "Superficies de referencia según configuración declarada; se confirman en visita y medición.";
     }
     var ivaLine = document.getElementById("ivaLine");
     if(ivaLine){
-      if(tipo === "integral"){
-        ivaLine.textContent = "IVA: " + Math.round(ivaRate*100) + " %.";
-      } else if(tipo === "cocina"){
-        ivaLine.textContent = "IVA: 21 % en cocina llave en mano.";
-      } else if(tipo === "bano"){
-        ivaLine.textContent = "IVA: " + Math.round(ivaBanoRate(calidad, uso)*100) + " % (de manera tentativa).";
-      } else {
-        ivaLine.textContent = "IVA estimado por componentes: cocina 21 %, baño " + Math.round(ivaBanoRate(calidad, uso)*100) + " % (de manera tentativa).";
-      }
+      ivaLine.textContent = "IVA: " + Math.round(ivaRate*100) + " %.";
     }
     // La estimación se calcula internamente pero NUNCA se muestra en pantalla:
     // el cliente la recibe solo en el PDF enviado por email.
@@ -2653,7 +2659,7 @@ if (typeof module !== "undefined" && module.exports) {
       tipo:tipo, calidad:calidad, banos:banos, dormitorios:dormitorios, acceso:acceso,
       cocinaCfg:cocinaCfg, banosConfig:banosConfig, detalleBanos:detalleBanos, alcance:alcance, ficha:ficha,
       tamanoIntegral:tamanoIntegral, tamanoIntegralLabel:tamanoIntegralLabel,
-      antiguedad:antiguedad, zona:zona, inicio:inicio, uso:uso, ivaRate:ivaRate,
+      antiguedad:antiguedad, zona:zona, inicio:inicio, uso:uso, ivaRate:ivaRate, ivaMotivo:ivaMotivo,
       cp:(cpValido ? cpRaw : ""), totLow:totLow, totHigh:totHigh,
       totalSinIva:totalSinIva, totalConIva:totalConIva, reserva:reserva,
       cocinaSinIva:cocinaSinIva, banosSinIva:banosSinIva,
@@ -2893,10 +2899,8 @@ if (typeof module !== "undefined" && module.exports) {
         doc.setFont("helvetica","bold"); doc.setFontSize(22);
         doc.text(eur(last.totalConIva), L+5, y+15.5);
         doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
-        var ivaTxt = last.tipo === "cocina" ? "IVA estimado 21 % en cocina llave en mano (tentativo)."
-          : last.tipo === "bano" ? "IVA estimado " + Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " % (tentativo; el reducido exige cumplir ciertas condiciones)."
-          : "IVA estimado por componentes: cocina 21 %, baño " + Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " % (tentativo).";
-        doc.text(eur(last.totalSinIva) + " sin IVA. " + ivaTxt, L+5, y+22);
+        var ivaTxt = "IVA: " + Math.round((last.ivaRate||0.21)*100) + " %.";
+         doc.text(eur(last.totalSinIva) + " sin IVA. " + ivaTxt, L+5, y+22);
       }
       y += boxH + 5;
       if(last.tipo === "integral"){
@@ -2963,7 +2967,7 @@ if (typeof module !== "undefined" && module.exports) {
       y = 16;
       y = section(y, "QUÉ INCLUYE");
       y = bullets(y, last.tipo === "integral" ? [
-        "Proyecto de arquitectura y dirección facultativa",
+        "Diseño y dirección de obra",
         "Dirección de obra propia",
         "Certificaciones por avance de obra"
       ] : [
@@ -3201,7 +3205,7 @@ if (typeof module !== "undefined" && module.exports) {
           last.banosSinIva = last.totalSinIva-last.cocinaSinIva;
           if(last.tipo==="cocina"){last.cocinaSinIva=last.totalSinIva;last.banosSinIva=0;}
           if(last.tipo==="bano"){last.banosSinIva=last.totalSinIva;last.cocinaSinIva=0;}
-          last.totalConIva = Math.round(last.cocinaSinIva*1.21 + last.banosSinIva*(1+ivaBanoRate(last.calidad,last.uso)));
+          last.totalConIva = Math.round(last.totalSinIva*(1+(last.ivaRate||0.21)));
         }
       }catch(err){}
       last.indirectoInterno.nota = "Indirecto ligado al plazo calculado al enviar, ya incluido en el número preliminar todo incluido: no sumar otra vez al cliente. Provisional.";
@@ -3227,10 +3231,7 @@ if (typeof module !== "undefined" && module.exports) {
     var detalleCocina = last.cocinaCfg
       ? COCINA_TAMANO_LABEL[last.cocinaCfg.tamano] + " · muebles " + ACABADO_LABEL[last.cocinaCfg.acabado] + " · encimera " + ENCIMERA_LABEL[last.cocinaCfg.encimera] + (last.cocinaCfg.descripcion ? " · Personalizada: " + last.cocinaCfg.descripcion : "")
       : "—";
-    var ivaDetalle = last.tipo === "integral" ? Math.round((last.ivaRate||0.10)*100) + " %"
-      : last.tipo === "cocina" ? "21 % (cocina)"
-      : last.tipo === "bano" ? Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " % (baño)"
-      : "Cocina 21 % · Baño " + Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " %";
+    var ivaDetalle = Math.round((last.ivaRate||0.21)*100) + " %";
     var payload = {
       _subject: "Nueva solicitud VALORA — " + nombre + " — presupuesto preliminar",
       // Formspree Free: sin autorespuesta. La estimación llega por email
@@ -3244,7 +3245,7 @@ if (typeof module !== "undefined" && module.exports) {
       tamano_integral: last.tamanoIntegralLabel || "—",
       superficies_asumidas: last.supAsumidas || "—",
       uso: USO_LABEL[last.uso] || "—",
-      iva_tentativo: ivaDetalle,
+      iva_aplicado: ivaDetalle, iva_motivo: last.ivaMotivo || "",
       detalle_cocina: detalleCocina,
       detalle_banos: last.detalleBanos || "—",
       alcance_concreto: last.alcance || "—",
@@ -3305,9 +3306,9 @@ if (typeof module !== "undefined" && module.exports) {
       fd.append("ubicacion", ZONA_LABEL[last.zona]); fd.append("cp", last.cp || "");
       fd.append("inicio", INICIO_LABEL[last.inicio] || "—");
       fd.append("uso", USO_LABEL[last.uso] || "—");
-      fd.append("iva", last.tipo === "integral" ? Math.round((last.ivaRate||0.10)*100) + " %"
-        : last.tipo === "bano" ? Math.round(ivaBanoRate(last.calidad, last.uso)*100) + " %" : "21 %");
+      fd.append("iva", Math.round((last.ivaRate||0.21)*100) + " %");
       fd.append("iva_detalle", ivaDetalle);
+      fd.append("iva_motivo", last.ivaMotivo || "");
       fd.append("cocina_tamano", last.cocinaCfg ? last.cocinaCfg.tamano : "");
       fd.append("cocina_acabado", last.cocinaCfg ? last.cocinaCfg.acabado : "");
       fd.append("cocina_encimera", last.cocinaCfg ? last.cocinaCfg.encimera : "");
