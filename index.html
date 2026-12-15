@@ -1898,7 +1898,7 @@ if (typeof module !== "undefined" && module.exports) {
   function cargarPlantillaAmbientes(){
     var id=plantillaIdActual();
     var terPrev=ambientesState.filter(function(r){return r.kind==="terrace";})[0];
-    var terKeep=terPrev?{included:terPrev.included,m2:terPrev.m2}:null;
+    var terKeep=(terPrev&&terPrev.included)?{included:true,m2:terPrev.m2}:null; // sin activar, manda el m2 de cada plantilla
     if(id==="personalizado"){
       var base=[["recibidor", "Recibidor", "hall", 6], ["salon_comedor", "Salón-comedor", "livingdining", 32], ["cocina", "Cocina", "kitchen", 14], ["estar_familiar", "Estar familiar", "family", 20], ["principal", "Dormitorio principal", "bedroom", 16], ["vestidor", "Vestidor principal", "dressing", 7], ["bano_suite", "Baño principal en suite", "bath", 7], ["dormitorio2", "Dormitorio 2", "bedroom", 12], ["dormitorio3", "Dormitorio 3", "bedroom", 12], ["dormitorio4", "Dormitorio 4", "bedroom", 11], ["bano_compartido", "Baño compartido", "bath", 5.5], ["bano2", "Baño 2", "bath", 5], ["despacho", "Despacho", "office", 12], ["cuarto_juegos", "Cuarto de juegos", "games", 18], ["lavanderia", "Lavandería", "laundry", 6], ["cuarto_tecnico", "Cuarto técnico", "technical", 5], ["hall", "Hall / pasillo", "hall", 12], ["terraza", "Terraza", "terrace", 20]];
       ambientesState=base.map(function(r){return {id:r[0],name:r[1],kind:r[2],m2:r[3],baseM2:r[3],included:true};});
@@ -2537,6 +2537,15 @@ if (typeof module !== "undefined" && module.exports) {
     updateFields(); calc();
   });
   document.getElementById("calcForm").addEventListener("input", function(ev){
+    // El evento input llega ANTES que change: si no se actualiza el estado aqui,
+    // calc()->syncTerrazaUI() revierte la casilla recien marcada (bug terraza 15/12).
+    if(ev.target && ev.target.id==="terrazaActiva"){
+      var tt0=ambientesState.filter(function(r){return r.kind==="terrace";})[0];
+      if(tt0){ tt0.included=ev.target.checked; if(tt0.included && !(tt0.m2>0)) tt0.m2=8; renderAmbientesEstandar(); }
+    }
+    if(ev.target && ev.target.classList && ev.target.classList.contains("amb-check")){
+      ambientesState[parseInt(ev.target.getAttribute("data-i"),10)].included = ev.target.checked;
+    }
     if(ev.target && ev.target.classList && ev.target.classList.contains("amb-superficie")){
       var i=parseInt(ev.target.getAttribute("data-i"),10);
       var v=parseFloat(ev.target.value); ambientesState[i].m2=isFinite(v)&&v>=0?v:0;
