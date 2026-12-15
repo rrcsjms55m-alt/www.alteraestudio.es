@@ -3160,14 +3160,24 @@ if (typeof module !== "undefined" && module.exports) {
       _replyto: email
     };
     // Sin descarga inmediata: el PDF se genera en el navegador y se envía
-    // por email a través del Worker (Cloudflare + Resend). Formspree sigue
-    // como red de seguridad: la solicitud siempre llega al estudio, aunque
-    // el envío automático del email falle.
+    // por email a través del Worker (Cloudflare + Resend), que guarda el
+    // expediente en KV. El Worker es la única autoridad del éxito: solo
+    // se anuncia si responde ok con número de expediente. Formspree es
+    // solo red de rescate si el Worker falla, nunca prueba de éxito
+    // (antes su entrega enmascaraba el fallo y no quedaba expediente).
     var pdfBlob = null;
     try { pdfBlob = generatePDF(nombre, email, telefono, comerciales); } catch(err){ pdfBlob = null; }
-    var workerReq;
-    if(pdfBlob){
+    function mostrarErrorEnvio(){
+      if(btn){ btn.disabled = false; btn.textContent = "Enviar y recibir mi presupuesto por email"; }
+      ok.textContent = "No hemos podido confirmar el envío automático de tu solicitud. Para que tu solicitud nos llegue seguro, llámanos al 614 718 804 o escríbenos por WhatsApp; tus datos siguen escritos en el formulario.";
+      ok.classList.add("err");
+      ok.classList.add("show");
+    }
+    if(!pdfBlob){ mostrarErrorEnvio(); return; }
+    var solicitudId = "sol-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10);
+    function construirFormData(){
       var fd = new FormData();
+      fd.append("solicitud_id", solicitudId);
       fd.append("nombre", nombre); fd.append("email", email); fd.append("telefono", telefono);
       fd.append("m2", String(last.m2 || last.afectada)); fd.append("tipo", TIPO_LABEL[last.tipo]); fd.append("banos", String(Math.min(3, last.banos)));
       fd.append("dormitorios", last.dormitorios != null ? String(last.dormitorios) : "");
@@ -3231,33 +3241,40 @@ if (typeof module !== "undefined" && module.exports) {
       fd.append("pdf", pdfBlob, "presupuesto-detallado-altera-estudio.pdf");
       try{ var pdfInt1=generatePresupuestoInternoPDF(nombre,email,telefono); if(pdfInt1) fd.append("pdf_presupuesto_interno", pdfInt1, "presupuesto-inicial-desglosado-interno.pdf"); }catch(e){}
       try{ var pdfInt2=generatePlaneamientoInternoPDF(nombre,email); if(pdfInt2) fd.append("pdf_planeamiento_interno", pdfInt2, "planeamiento-inicial-interno.pdf"); }catch(e){}
-      var ctrl = new AbortController();
-      var timer = window.setTimeout(function(){ ctrl.abort(); }, 10000);
-      workerReq = fetch(WORKER_URL, { method: "POST", body: fd, signal: ctrl.signal })
-        .then(function(res){ return !!res && res.ok; })
-        .catch(function(){ return false; })
-        .then(function(v){ window.clearTimeout(timer); return v; });
-    } else {
-      workerReq = Promise.resolve(false);
+      return fd;
     }
-    // Envío a Formspree (plan Free), que entrega la solicitud como aviso
-    // al estudio. El éxito solo se anuncia si el servicio confirma la
-    // entrega: si la respuesta no es OK, se avisa del fallo y se conserva
-    // lo escrito.
-    var send = fetch("https://formspree.io/f/meakqngr", {
-      method: "POST",
-      headers: {"Content-Type":"application/json","Accept":"application/json"},
-      body: JSON.stringify(payload)
-    }).then(function(res){
-      if(!res) return false;
-      return res.json().catch(function(){ return null; }).then(function(data){
-        return res.ok && (!data || data.success === "true" || data.success === true || data.ok === true);
-      });
-    }).catch(function(){ return false; });
-    Promise.all([workerReq, send]).then(function(results){
-      var emailOk = results[0], delivered = results[1];
-      if(btn){ btn.disabled = false; btn.textContent = "Enviar y recibir mi presupuesto por email"; }
-      if(delivered && emailOk){
+    function intentarWorker(){
+      var ctrl = new AbortController();
+      var timer = window.setTimeout(function(){ ctrl.abort(); }, 45000);
+      return fetch(WORKER_URL, { method: "POST", body: construirFormData(), signal: ctrl.signal })
+        .then(function(res){
+          return res.json().catch(function(){ return null; }).then(function(data){
+            return { ok: !!(res.ok && data && data.ok === true && data.expediente), data: data };
+          });
+        })
+        .catch(function(){ return { ok: false, data: null }; })
+        .then(function(v){ window.clearTimeout(timer); return v; });
+    }
+    function enviarRescateFormspree(workerData){
+      var rescate = {};
+      for(var k in payload) rescate[k] = payload[k];
+      rescate._subject = "RESCATE VALORA — Worker sin confirmar — " + nombre;
+      rescate.estado_worker = "sin_confirmar" + (workerData && workerData.error ? " (" + workerData.error + ")" : "");
+      rescate.solicitud_id = solicitudId;
+      return fetch("https://formspree.io/f/meakqngr", {
+        method: "POST",
+        headers: {"Content-Type":"application/json","Accept":"application/json"},
+        body: JSON.stringify(rescate)
+      }).catch(function(){ return null; });
+    }
+    intentarWorker().then(function(r1){
+      if(r1.ok) return r1;
+      // Un reintento con el mismo solicitud_id: el Worker es idempotente,
+      // no duplica expediente ni correos si el primero sí llegó.
+      return new Promise(function(resolve){ window.setTimeout(resolve, 1500); }).then(intentarWorker);
+    }).then(function(result){
+      if(result.ok){
+        if(btn){ btn.disabled = false; btn.textContent = "Enviar y recibir mi presupuesto por email"; }
         ok.textContent = "✓ Tu solicitud se ha enviado. Te enviaremos tu presupuesto detallado por email en breve.";
         ok.classList.remove("err");
         ok.classList.add("show");
@@ -3265,19 +3282,8 @@ if (typeof module !== "undefined" && module.exports) {
         window.setTimeout(function(){ ok.classList.remove("show"); }, 8000);
         e.target.reset();
         var pr = document.getElementById("privRequired"); if(pr) pr.checked = false;
-      } else if(delivered){
-        // La solicitud llegó al estudio; el email automático no se confirmó:
-        // Renato responde a mano con el presupuesto (flujo actual).
-        ok.textContent = "Tu solicitud nos ha llegado. Te contestaremos por email con tu presupuesto detallado en breve.";
-        ok.classList.remove("err");
-        ok.classList.add("show");
-        window.setTimeout(function(){ ok.classList.remove("show"); }, 8000);
-        e.target.reset();
-        var pr2 = document.getElementById("privRequired"); if(pr2) pr2.checked = false;
       } else {
-        ok.textContent = "No hemos podido confirmar el envío automático de tu solicitud. Para que tu solicitud nos llegue seguro, llámanos al 614 718 804 o escríbenos por WhatsApp; tus datos siguen escritos en el formulario.";
-        ok.classList.add("err");
-        ok.classList.add("show");
+        enviarRescateFormspree(result.data).then(mostrarErrorEnvio);
       }
     });
   });
