@@ -691,6 +691,10 @@ header .nav{display:flex;gap:22px;justify-content:flex-end;flex-wrap:nowrap;whit
   .head-company{font-size:10.5px;gap:5px}
   header .nav{gap:10px;font-size:10.5px}
 }
+.amb-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.amb-row label{flex:1;display:flex;gap:8px;align-items:center;cursor:pointer}
+.amb-row input[type=number]{width:82px}
+.amb-row .amb-m2{opacity:.75;font-size:13px;white-space:nowrap}
 </style>
 
 
@@ -958,16 +962,20 @@ section{padding:0}
 
             <h3 class="bloque-titulo">1 · Tu vivienda</h3>
             <fieldset class="field" id="field-tamano-integral">
-              <legend>Tipología</legend>
-              <div class="pills" role="radiogroup" aria-label="Tipología">
-                <label><input type="radio" name="integral_tamano" value="referencia" checked /><span class="pill">Planta de referencia</span></label>
-                <label><input type="radio" name="integral_tamano" value="estudio" /><span class="pill">Estudio · 35–50 m²</span></label>
-                <label><input type="radio" name="integral_tamano" value="estandar" /><span class="pill">Piso estándar · 1 dormitorio · 50–90 m²</span></label>
-                <label><input type="radio" name="integral_tamano" value="grande" /><span class="pill">Piso grande · 90–140 m²</span></label>
-                <label><input type="radio" name="integral_tamano" value="atico" /><span class="pill">Ático / piso de lujo · 140 m² o más</span></label>
-                <label><input type="radio" name="integral_tamano" value="personalizado" /><span class="pill">Personalizado · pongo los m²</span></label>
+              <legend>Tu piso</legend>
+              <div class="pills" role="radiogroup" aria-label="Tipo de vivienda">
+                <label><input type="radio" name="vivienda_tipo" value="estudio" /><span class="pill">Estudio abierto</span></label>
+                <label><input type="radio" name="vivienda_tipo" value="un_dormitorio" /><span class="pill">1 dormitorio</span></label>
+                <label><input type="radio" name="vivienda_tipo" value="dos_dormitorios" /><span class="pill">2 dormitorios</span></label>
+                <label><input type="radio" name="vivienda_tipo" value="tres_dormitorios" checked /><span class="pill">3 dormitorios</span></label>
+                <label><input type="radio" name="vivienda_tipo" value="personalizado" /><span class="pill">Personalizado · pongo los m²</span></label>
               </div>
-              <p class="hint">Tipologías de nuestro planeamiento, con sus ambientes típicos preseleccionados; puedes ajustarlos abajo. Si la tuya no encaja, elige Personalizado y escribe la superficie.</p>
+              <div class="pills" role="radiogroup" aria-label="Tamaño del piso" id="viviendaTamanoWrap" style="margin-top:10px">
+                <label><input type="radio" name="vivienda_tamano" value="pequeno" /><span class="pill">Pequeño</span></label>
+                <label><input type="radio" name="vivienda_tamano" value="mediano" checked /><span class="pill">Mediano</span></label>
+                <label><input type="radio" name="vivienda_tamano" value="grande" /><span class="pill">Grande</span></label>
+              </div>
+              <p class="hint" id="plantillaHint">Ambientes estándar de ese piso, con sus superficies: la suma cuadra con el total interior. Puedes ajustarlos abajo.</p>
             </fieldset>
 
             <div class="field" id="field-m2-interior" hidden>
@@ -1064,17 +1072,10 @@ section{padding:0}
             </div>
 
             <details class="field" id="field-ambientes"><summary>Ajustar ambientes</summary>
-              <fieldset class="field"><legend>Ambientes incluidos</legend>
-              <div class="pills" aria-label="Ambientes incluidos">
-                <label><input type="checkbox" name="ambiente" value="salon" checked /><span class="pill">Salón-comedor</span></label>
-                <label><input type="checkbox" name="ambiente" value="cocina" checked /><span class="pill">Cocina</span></label>
-                <label><input type="checkbox" name="ambiente" value="hall" checked /><span class="pill">Hall</span></label>
-                <label><input type="checkbox" name="ambiente" value="pasillo" checked /><span class="pill">Pasillo</span></label>
-                <label><input type="checkbox" name="ambiente" value="vestidor" /><span class="pill">Vestidor</span></label>
-                <label><input type="checkbox" name="ambiente" value="lavadero" /><span class="pill">Lavadero</span></label>
-                <label><input type="checkbox" name="ambiente" value="terraza" /><span class="pill">Terraza</span></label>
-              </div>
-              <p class="hint">Se marcan solos según la tipología elegida; desmarca o marca lo que no encaje con tu vivienda.</p>
+              <fieldset class="field"><legend>Ambientes incluidos y superficie</legend>
+              <div id="listaAmbientesEstandar"></div>
+              <p class="hint" id="sumaAmbientes">—</p>
+              <p class="hint">Marca o desmarca ambientes y corrige superficies si tu piso difiere: el total interior se actualiza al momento. La terraza va aparte.</p>
               </fieldset></details>
 
             <fieldset class="field" id="field-acceso" hidden>
@@ -1421,14 +1422,8 @@ section{padding:0}
   // de planeamiento (13/12/2026). Personalizado usa m² escritos.
   // m2 = representativo interno para precio/plazo; banos/dormitorios =
   // ambientes típicos que la tipología preselecciona (ajustables).
-  var INTEGRAL_TAMANO = {
-    referencia:{m2:90,banos:2,dormitorios:3,label:"Planta de referencia"},
-    estudio:{m2:45,banos:1,dormitorios:1,label:"Estudio · 35–50 m²"},
-    estandar:{m2:65,banos:2,dormitorios:2,label:"Piso estándar · 1 dormitorio · 50–90 m²"},
-    grande:{m2:130,banos:3,dormitorios:4,label:"Piso grande · 90–140 m²"},
-    atico:{m2:200,banos:3,dormitorios:4,label:"Ático / piso de lujo · 140 m² o más"},
-    personalizado:{m2:null,label:"Personalizado"}
-  };
+  var VIVIENDA_LABEL = { estudio:"Estudio abierto", un_dormitorio:"1 dormitorio", dos_dormitorios:"2 dormitorios", tres_dormitorios:"3 dormitorios", personalizado:"Personalizado" };
+  var TAMANO_LABEL = { pequeno:"pequeño", mediano:"mediano", grande:"grande" };
   var TIPO_LABEL = { "integral":"Reforma integral", "cocina-banos":"Cocina y baños", "cocina":"Solo cocina", "bano":"Solo baño" };
   var INICIO_LABEL = { "lo-antes":"Lo antes posible", "1-mes":"En 1 mes", "2-3-meses":"En 2-3 meses", "4-6-meses":"En 4-6 meses", "mas-6-meses":"Más de 6 meses", "solo-informo":"Solo me estoy informando" };
   var USO_LABEL = { "vivir":"Para vivir en ella", "alquiler-habitual":"Para alquilarla como vivienda habitual", "alquiler-temporada":"Para alquilarla por temporadas o turismo", "vender":"Para venderla" };
@@ -1830,68 +1825,124 @@ if (typeof module !== "undefined" && module.exports) {
       ventanas:v("ventanas","mantener"), cocinaIntegral:v("cocina_integral","incluida"),
       armarios:v("armarios","no"), armariosCantidad:parseInt((document.getElementById("armariosCantidad")||{}).value,10)||0 };
   }
-  /* Ambientes según reglas del motor de planeamiento: hall y pasillo
-     separados, vestidor/terraza aparte. Resumen de solicitud visible,
-     sin precios. Cantidades predeterminadas editables internamente. */
-  var TIPOLOGIA_AMBIENTES = {
-    referencia:["salon","cocina","hall","pasillo"],
-    estudio:["salon","cocina","hall"],
-    estandar:["salon","cocina","hall","pasillo"],
-    grande:["salon","cocina","hall","pasillo","vestidor","lavadero"],
-    atico:["salon","cocina","hall","pasillo","vestidor","lavadero","terraza"]
-  };
-  var AMBIENTE_LABEL = { salon:"Salón-comedor", cocina:"Cocina", hall:"Hall", pasillo:"Pasillo",
-    vestidor:"Vestidor", lavadero:"Lavadero", terraza:"Terraza" };
-  function leerAmbientesMarcados(){
-    var out=[]; document.querySelectorAll('input[name="ambiente"]:checked').forEach(function(x){ out.push(x.value); });
-    return out;
+  /* Ambientes estándar (ayuda de memoria 15/12/2026, valores exactos
+     por tipo x tamaño: estudio abierto, 1/2/3 dormitorios en
+     pequeño/mediano/grande; ambientes chequeables con superficie,
+     suma interior cuadrada con el total, terraza aparte). */
+  var AMBIENTES_ESTANDAR = {"estudio-pequeno": {"target": 35, "rooms": [["integrado", "Espacio integrado salón-comedor-dormitorio", "livingdining", 18.0, 1], ["cocina", "Cocina pequeña", "kitchen", 5.5, 1], ["bano", "Baño completo", "bath", 4.5, 1], ["hall", "Hall / circulación", "hall", 5.0, 1], ["armario", "Zona de armario", "dressing", 2.0, 1], ["terraza", "Terraza", "terrace", 6.0, 0], ["lavanderia", "Lavandería separada", "laundry", 2.0, 0], ["aseo", "Aseo de cortesía", "bath", 2.5, 0]]}, "estudio-mediano": {"target": 45, "rooms": [["integrado", "Espacio integrado salón-comedor-dormitorio", "livingdining", 24.0, 1], ["cocina", "Cocina", "kitchen", 7.0, 1], ["bano", "Baño completo", "bath", 5.0, 1], ["hall", "Hall / circulación", "hall", 6.0, 1], ["armario", "Zona de armario", "dressing", 3.0, 1], ["terraza", "Terraza", "terrace", 8.0, 0], ["lavanderia", "Lavandería separada", "laundry", 2.5, 0], ["aseo", "Aseo de cortesía", "bath", 2.5, 0]]}, "estudio-grande": {"target": 60, "rooms": [["integrado", "Espacio integrado salón-comedor-dormitorio", "livingdining", 32.0, 1], ["cocina", "Cocina", "kitchen", 9.0, 1], ["bano", "Baño completo", "bath", 6.0, 1], ["hall", "Hall / circulación", "hall", 8.0, 1], ["armario", "Vestidor / zona de armario", "dressing", 5.0, 1], ["terraza", "Terraza", "terrace", 12.0, 0], ["lavanderia", "Lavandería separada", "laundry", 3.0, 0], ["aseo", "Aseo de cortesía", "bath", 3.0, 0]]}, "un_dormitorio-pequeno": {"target": 45, "rooms": [["salon", "Salón-comedor", "livingdining", 17.0, 1], ["dormitorio", "Dormitorio", "bedroom", 10.0, 1], ["cocina", "Cocina", "kitchen", 6.0, 1], ["bano", "Baño completo", "bath", 4.5, 1], ["hall", "Hall / pasillo", "hall", 6.0, 1], ["armario", "Zona de armario", "dressing", 1.5, 1], ["terraza", "Terraza", "terrace", 6.0, 0], ["lavanderia", "Lavandería separada", "laundry", 2.0, 0], ["segundo_bano", "Segundo baño / aseo", "bath", 3.0, 0]]}, "un_dormitorio-mediano": {"target": 60, "rooms": [["salon", "Salón-comedor", "livingdining", 22.0, 1], ["dormitorio", "Dormitorio principal", "bedroom", 12.0, 1], ["cocina", "Cocina", "kitchen", 8.0, 1], ["bano", "Baño completo", "bath", 5.0, 1], ["hall", "Hall / pasillo", "hall", 8.0, 1], ["armario", "Zona de armario", "dressing", 3.0, 1], ["lavanderia", "Lavandería", "laundry", 2.0, 1], ["terraza", "Terraza", "terrace", 8.0, 0], ["segundo_bano", "Segundo baño / aseo", "bath", 3.5, 0], ["recibidor", "Recibidor separado", "hall", 3.0, 0]]}, "un_dormitorio-grande": {"target": 80, "rooms": [["salon", "Salón-comedor", "livingdining", 30.0, 1], ["dormitorio", "Dormitorio principal", "bedroom", 15.0, 1], ["cocina", "Cocina", "kitchen", 11.0, 1], ["bano", "Baño completo", "bath", 6.0, 1], ["hall", "Hall / pasillo", "hall", 10.0, 1], ["armario", "Vestidor", "dressing", 4.0, 1], ["lavanderia", "Lavandería", "laundry", 4.0, 1], ["terraza", "Terraza", "terrace", 12.0, 0], ["aseo", "Aseo de cortesía", "bath", 3.0, 0], ["comedor", "Comedor separado", "dining", 12.0, 0]]}, "dos_dormitorios-pequeno": {"target": 60, "rooms": [["salon", "Salón-comedor", "livingdining", 18.0, 1], ["principal", "Dormitorio principal", "bedroom", 12.0, 1], ["dormitorio2", "Dormitorio 2", "bedroom", 8.5, 1], ["cocina", "Cocina con zona de lavado", "kitchen", 7.0, 1], ["bano_suite", "Baño principal en suite", "bath", 4.0, 1], ["bano_compartido", "Baño compartido", "bath", 4.0, 1], ["hall", "Hall / pasillo", "hall", 6.5, 1], ["terraza", "Terraza", "terrace", 6.0, 0], ["recibidor", "Recibidor separado", "hall", 3.0, 0], ["lavanderia", "Lavandería separada", "laundry", 2.0, 0], ["aseo", "Aseo de cortesía", "bath", 2.5, 0]]}, "dos_dormitorios-mediano": {"target": 75, "rooms": [["salon", "Salón-comedor", "livingdining", 23.0, 1], ["principal", "Dormitorio principal", "bedroom", 13.0, 1], ["dormitorio2", "Dormitorio 2", "bedroom", 10.0, 1], ["cocina", "Cocina con zona de lavado", "kitchen", 9.0, 1], ["bano_suite", "Baño principal en suite", "bath", 5.0, 1], ["bano_compartido", "Baño compartido", "bath", 4.5, 1], ["hall", "Pasillo", "hall", 7.5, 1], ["recibidor", "Recibidor", "hall", 3.0, 1], ["terraza", "Terraza", "terrace", 8.0, 0], ["lavanderia", "Lavandería separada", "laundry", 3.0, 0], ["vestidor", "Vestidor principal", "dressing", 4.0, 0]]}, "dos_dormitorios-grande": {"target": 95, "rooms": [["salon", "Salón-comedor", "livingdining", 30.0, 1], ["principal", "Dormitorio principal", "bedroom", 16.0, 1], ["dormitorio2", "Dormitorio 2", "bedroom", 12.0, 1], ["cocina", "Cocina", "kitchen", 12.0, 1], ["bano_suite", "Baño principal en suite", "bath", 6.0, 1], ["bano_compartido", "Baño compartido", "bath", 5.0, 1], ["hall", "Hall / pasillo", "hall", 9.0, 1], ["lavanderia", "Lavandería", "laundry", 5.0, 1], ["terraza", "Terraza", "terrace", 12.0, 0], ["aseo", "Aseo de cortesía", "bath", 3.0, 0], ["vestidor", "Vestidor principal", "dressing", 5.0, 0], ["comedor", "Comedor separado", "dining", 14.0, 0]]}, "tres_dormitorios-pequeno": {"target": 80, "rooms": [["salon", "Salón-comedor", "livingdining", 23.0, 1], ["principal", "Dormitorio principal", "bedroom", 12.0, 1], ["dormitorio2", "Dormitorio 2", "bedroom", 10.0, 1], ["dormitorio3", "Dormitorio 3", "bedroom", 9.0, 1], ["cocina", "Cocina con zona de lavado", "kitchen", 9.0, 1], ["bano_suite", "Baño principal en suite", "bath", 4.5, 1], ["bano_compartido", "Baño compartido", "bath", 4.5, 1], ["hall", "Hall / pasillo", "hall", 8.0, 1], ["terraza", "Terraza", "terrace", 8.0, 0], ["recibidor", "Recibidor separado", "hall", 3.0, 0], ["lavanderia", "Lavandería separada", "laundry", 3.0, 0], ["aseo", "Aseo de cortesía", "bath", 2.5, 0]]}, "tres_dormitorios-mediano": {"target": 95, "rooms": [["salon", "Salón-comedor", "livingdining", 27.0, 1], ["principal", "Dormitorio principal", "bedroom", 14.0, 1], ["dormitorio2", "Dormitorio 2", "bedroom", 11.0, 1], ["dormitorio3", "Dormitorio 3", "bedroom", 10.0, 1], ["cocina", "Cocina", "kitchen", 11.0, 1], ["bano_suite", "Baño principal en suite", "bath", 5.5, 1], ["bano_compartido", "Baño compartido", "bath", 5.0, 1], ["hall", "Hall / pasillo", "hall", 8.5, 1], ["lavanderia", "Lavandería", "laundry", 3.0, 1], ["terraza", "Terraza", "terrace", 10.0, 0], ["vestidor", "Vestidor principal", "dressing", 4.0, 0], ["aseo", "Aseo de cortesía", "bath", 3.0, 0]]}, "tres_dormitorios-grande": {"target": 120, "rooms": [["salon", "Salón-comedor", "livingdining", 34.0, 1], ["principal", "Dormitorio principal", "bedroom", 17.0, 1], ["dormitorio2", "Dormitorio 2", "bedroom", 13.0, 1], ["dormitorio3", "Dormitorio 3", "bedroom", 12.0, 1], ["cocina", "Cocina", "kitchen", 14.0, 1], ["bano_suite", "Baño principal en suite", "bath", 7.0, 1], ["bano_compartido", "Baño compartido", "bath", 6.0, 1], ["hall", "Hall / pasillo", "hall", 11.0, 1], ["lavanderia", "Lavandería", "laundry", 6.0, 1], ["terraza", "Terraza", "terrace", 14.0, 0], ["vestidor", "Vestidor principal", "dressing", 6.0, 0], ["aseo", "Aseo de cortesía", "bath", 3.5, 0], ["comedor", "Comedor separado", "dining", 16.0, 0]]}};
+  var ambientesState = [];
+  function plantillaIdActual(){
+    var t=document.querySelector('input[name="vivienda_tipo"]:checked');
+    var s=document.querySelector('input[name="vivienda_tamano"]:checked');
+    var tipo=t?t.value:"tres_dormitorios";
+    return tipo==="personalizado" ? "personalizado" : tipo+"-"+(s?s.value:"mediano");
   }
-  function aplicarAmbientesTipologia(tipologia){
-    var def=TIPOLOGIA_AMBIENTES[tipologia]||TIPOLOGIA_AMBIENTES.referencia;
-    document.querySelectorAll('input[name="ambiente"]').forEach(function(x){ x.checked = def.indexOf(x.value)>=0; });
+  function cuadrarAmbientes(rooms, objetivo){
+    var FLEX={livingdining:1.5,living:1.5,dining:1.2,family:1.3,games:1.1,office:.8,technical:.3,bedroom:1,kitchen:.7,bath:.35,hall:.8,laundry:.5,dressing:.5,terrace:1};
+    var MIN={livingdining:10,living:10,dining:6,family:10,games:9,office:7,technical:2,bedroom:6,kitchen:3.5,bath:2,hall:2,laundry:1.5,dressing:1,terrace:2};
+    function suma(){return rooms.filter(function(r){return r.included&&r.kind!=="terrace";}).reduce(function(a,r){return a+r.m2;},0);}
+    for(var pass=0;pass<8;pass++){
+      var diff=Math.round((objetivo-suma())*10)/10; if(Math.abs(diff)<=0.049) break;
+      var mov=rooms.filter(function(r){return r.included&&r.kind!=="terrace"&&(diff>0||r.m2>(MIN[r.kind]||2)+0.049);});
+      if(!mov.length) break;
+      var ws=mov.reduce(function(a,r){return a+Math.max(1,r.m2)*(FLEX[r.kind]||1);},0), aplicado=0;
+      mov.forEach(function(r){ var share=diff*Math.max(1,r.m2)*(FLEX[r.kind]||1)/ws;
+        var next=diff>0?Math.round((r.m2+share)*10)/10:Math.max(MIN[r.kind]||2,Math.round((r.m2+share)*10)/10);
+        aplicado+=next-r.m2; r.m2=next; });
+      if(Math.abs(aplicado)<0.001) break;
+    }
+    var residuo=Math.round((objetivo-suma())*10)/10;
+    if(Math.abs(residuo)>0.049){ var inc=rooms.filter(function(r){return r.included&&r.kind!=="terrace";});
+      if(inc.length){ var big=inc.reduce(function(a,r){return r.m2>a.m2?r:a;},inc[0]);
+        if(big.m2+residuo>=(MIN[big.kind]||2)) big.m2=Math.round((big.m2+residuo)*10)/10; } }
+    return rooms;
   }
-  function tipologiaCercana(m2){
-    var ops=[["estudio",45],["estandar",65],["referencia",90],["grande",130],["atico",200]], best="referencia", bd=1e9;
-    ops.forEach(function(o){ var d=Math.abs((m2||90)-o[1]); if(d<bd){bd=d;best=o[0];} });
-    return best;
+  function distribuirPersonalizado(rooms, objetivo){
+    var PR={livingdining:3,living:3,dining:2.6,family:2.6,kitchen:2.4,bedroom:2.2,games:2.2,office:1.6,hall:.7,dressing:.5,laundry:.4,bath:.35,technical:.3,terrace:0};
+    var CAP={livingdining:3.5,living:3.5,dining:3,family:3,games:3,kitchen:2.6,bedroom:2.4,office:2.2,hall:2,dressing:1.8,laundry:1.7,technical:1.6,bath:1.5};
+    var inc=rooms.filter(function(r){return r.included&&r.kind!=="terrace";});
+    inc.forEach(function(r){r.m2=r.baseM2||r.m2;});
+    function suma(){return inc.reduce(function(a,r){return a+r.m2;},0);}
+    var diff=objetivo-suma();
+    if(diff>0){ [true,false].forEach(function(capped){
+      for(var pass=0;pass<10&&diff>0.001;pass++){
+        var mov=inc.filter(function(r){return capped?r.m2<(r.baseM2||r.m2)*(CAP[r.kind]||2)-0.001:(PR[r.kind]||1)>=2.2;});
+        var pool=mov.length?mov:inc;
+        var ws=pool.reduce(function(a,r){return a+(r.baseM2||r.m2)*(PR[r.kind]||1);},0), aplicado=0;
+        pool.forEach(function(r){var share=diff*(r.baseM2||r.m2)*(PR[r.kind]||1)/ws;
+          var cap=capped?(r.baseM2||r.m2)*(CAP[r.kind]||2):Infinity;
+          var next=Math.min(cap,r.m2+share); aplicado+=next-r.m2; r.m2=next;});
+        diff-=aplicado; if(aplicado<0.001)break;
+      }});
+    } else if(diff<0){ cuadrarAmbientes(rooms,objetivo); return rooms; }
+    inc.forEach(function(r){r.m2=Math.max(.5,Math.round(r.m2*2)/2);});
+    var residuo=Math.round((objetivo-suma())*10)/10;
+    if(Math.abs(residuo)>0.049){var big=inc.reduce(function(a,r){return (PR[r.kind]||1)*r.m2>(PR[a.kind]||1)*a.m2?r:a;},inc[0]);
+      big.m2=Math.max(.5,Math.round((big.m2+residuo)*10)/10);}
+    return rooms;
   }
-  /* Desviación de ambientes marcados frente a los de su tipología:
-     mueve precio y plazo (e indirectos vía plazo). Provisional. */
-  function ajusteAmbientes(marcados, tipologia){
-    if(!marcados) return {pct:0};
-    var def=TIPOLOGIA_AMBIENTES[tipologia]||TIPOLOGIA_AMBIENTES.referencia;
-    var pct=0,C=VALORA_CONFIG_PROVISIONAL;
-    Object.keys(AMBIENTE_LABEL).forEach(function(k){
-      var en=marcados.indexOf(k)>=0, era=def.indexOf(k)>=0;
-      if(en&&!era){ pct+=C.ambientePct[k]||0; }
-      if(!en&&era){ pct-=(C.ambientePct[k]||0); }
+  function cargarPlantillaAmbientes(){
+    var id=plantillaIdActual();
+    if(id==="personalizado"){
+      var base=[["recibidor", "Recibidor", "hall", 6], ["salon_comedor", "Salón-comedor", "livingdining", 32], ["cocina", "Cocina", "kitchen", 14], ["estar_familiar", "Estar familiar", "family", 20], ["principal", "Dormitorio principal", "bedroom", 16], ["vestidor", "Vestidor principal", "dressing", 7], ["bano_suite", "Baño principal en suite", "bath", 7], ["dormitorio2", "Dormitorio 2", "bedroom", 12], ["dormitorio3", "Dormitorio 3", "bedroom", 12], ["dormitorio4", "Dormitorio 4", "bedroom", 11], ["bano_compartido", "Baño compartido", "bath", 5.5], ["bano2", "Baño 2", "bath", 5], ["despacho", "Despacho", "office", 12], ["cuarto_juegos", "Cuarto de juegos", "games", 18], ["lavanderia", "Lavandería", "laundry", 6], ["cuarto_tecnico", "Cuarto técnico", "technical", 5], ["hall", "Hall / pasillo", "hall", 12], ["terraza", "Terraza", "terrace", 20]];
+      ambientesState=base.map(function(r){return {id:r[0],name:r[1],kind:r[2],m2:r[3],baseM2:r[3],included:true};});
+      var obj=parseFloat(document.getElementById("m2Interior").value)||270; document.getElementById("m2Interior").value=obj;
+      distribuirPersonalizado(ambientesState,obj);
+    } else {
+      ambientesState=AMBIENTES_ESTANDAR[id].rooms.map(function(r){return {id:r[0],name:r[1],kind:r[2],m2:r[3],included:!!r[4]};});
+    }
+    renderAmbientesEstandar();
+  }
+  function renderAmbientesEstandar(){
+    var cont=document.getElementById("listaAmbientesEstandar"); if(!cont) return;
+    cont.innerHTML=ambientesState.map(function(r,i){
+      return '<div class="amb-row"><label><input type="checkbox" class="amb-check" data-i="'+i+'"'+(r.included?" checked":"")+' /><span>'+r.name+(r.kind==="terrace"?" (aparte)":"")+'</span></label>'
+        +'<input type="number" class="amb-superficie" data-i="'+i+'" min="0" max="200" step="0.5" value="'+r.m2+'" aria-label="Superficie de '+r.name+'" /><span class="amb-m2">m²</span></div>';
+    }).join("");
+  }
+  function leerAmbientesEstandar(){
+    var inc=ambientesState.filter(function(r){return r.included;});
+    var interior=inc.filter(function(r){return r.kind!=="terrace";}).reduce(function(a,r){return a+r.m2;},0);
+    var terraza=inc.filter(function(r){return r.kind==="terrace";}).reduce(function(a,r){return a+r.m2;},0);
+    var cocina=inc.filter(function(r){return r.kind==="kitchen";}).reduce(function(a,r){return a+r.m2;},0);
+    return { plantilla:plantillaIdActual(), rooms:inc.map(function(r){return {id:r.id,name:r.name,kind:r.kind,m2:Math.round(r.m2*10)/10};}),
+      interiorM2:Math.round(interior*10)/10, terrazaM2:Math.round(terraza*10)/10,
+      dormitorios:inc.filter(function(r){return r.kind==="bedroom";}).length,
+      banos:inc.filter(function(r){return r.kind==="bath";}).length, cocinaM2:Math.round(cocina*10)/10 };
+  }
+  function metradosAmbientes(est, gama){
+    var SHAPE={livingdining:1.08,living:1.08,dining:1.05,family:1.08,games:1.05,office:1.05,technical:1.1,bedroom:1.05,kitchen:1.1,bath:1.12,hall:1.35,laundry:1.1,dressing:1.05,terrace:1.1};
+    var t={interiorM2:est.interiorM2,terrazaM2:est.terrazaM2,perimetroMl:0,paredesNetasM2:0,pinturaM2:0,alicatadoM2:0,rodapieMl:0,puertas:0,ventanas:0,puntosElectricos:0,radiadores:0,banos:est.banos,dormitorios:est.dormitorios,cocinaM2:est.cocinaM2};
+    est.rooms.forEach(function(r){
+      var per=r.m2>0?4*Math.sqrt(r.m2)*(SHAPE[r.kind]||1.05):0;
+      var puertas=["bath","bedroom","living","livingdining","family","games","office"].indexOf(r.kind)>=0?1:0;
+      var ventanas=(["living","livingdining","family","games"].indexOf(r.kind)>=0?(r.m2>=22?2:1):(["dining","bedroom","kitchen","office"].indexOf(r.kind)>=0?1:0));
+      var neta=Math.max(0,per*2.6-puertas*1.9-ventanas*1.44);
+      t.perimetroMl+=per; if(r.kind!=="terrace") t.paredesNetasM2+=neta;
+      if(r.kind==="bath"||r.kind==="kitchen") t.alicatadoM2+=neta;
+      if(["bath","kitchen","laundry","terrace","technical"].indexOf(r.kind)<0) t.rodapieMl+=Math.max(0,per-puertas*0.8);
+      t.puertas+=puertas; t.ventanas+=ventanas;
+      t.puntosElectricos+=({living:8,livingdining:8,dining:8,family:8,games:8,office:6,bedroom:5,kitchen:7,bath:4,hall:4,technical:3,terrace:2}[r.kind]||0);
+      t.radiadores+=(["living","livingdining","dining","family","games"].indexOf(r.kind)>=0?Math.max(1,Math.round(r.m2/14)):(["bedroom","office"].indexOf(r.kind)>=0?(r.m2>=18?2:1):(r.kind==="bath"?1:(r.kind==="kitchen"&&r.m2>=10?1:0))));
     });
-    return {pct:pct}; // el plazo no se ajusta aqui: los ambientes marcados
-    // son cantidades del planeamiento automatico al enviar
+    t.pinturaM2=t.paredesNetasM2+t.interiorM2;
+    Object.keys(t).forEach(function(k){ if(typeof t[k]==="number") t[k]=Math.round(t[k]*10)/10; });
+    return t;
   }
   function generarAmbientes(e){
+    if(e.tipo==="integral" && e.ambientesEstandar){
+      return e.ambientesEstandar.rooms.map(function(r){return {nombre:r.name,cantidad:1,m2:r.m2,kind:r.kind};});
+    }
     var amb=[];
     function add(nombre,cantidad){ if(cantidad>0) amb.push({nombre:nombre,cantidad:cantidad}); }
-    if(e.tipo==="integral"){
-      var marcados=e.ambientesMarcados||TIPOLOGIA_AMBIENTES[e.tipologia]||TIPOLOGIA_AMBIENTES.referencia;
-      ["hall","pasillo","salon","cocina","vestidor","lavadero","terraza"].forEach(function(k){
-        if(marcados.indexOf(k)>=0){
-          if(k==="salon" && e.instalaciones && e.instalaciones.cocinaIntegral==="abierta-salon") add("Salón-comedor-cocina",1);
-          else if(k==="cocina" && e.instalaciones && e.instalaciones.cocinaIntegral==="abierta-salon") return;
-          else add(AMBIENTE_LABEL[k],1);
-        }
-      });
-      add("Dormitorio", e.dormitorios||2);
-      add("Baño", e.banos||1);
-      if(e.instalaciones && e.instalaciones.armarios==="empotrados") add("Armarios empotrados", (e.instalaciones.armariosCantidad>0?e.instalaciones.armariosCantidad:(e.dormitorios||2)));
-    } else {
-      if(e.tipo==="cocina"||e.tipo==="cocina-banos") add("Cocina",1);
-      if(e.tipo==="bano"||e.tipo==="cocina-banos") add("Baño", e.banos||1);
-    }
+    if(e.tipo==="cocina"||e.tipo==="cocina-banos") add("Cocina",1);
+    if(e.tipo==="bano"||e.tipo==="cocina-banos") add("Baño", e.banos||1);
     return amb;
   }
-  function ambientesTexto(amb){
-    return amb.map(function(a){ return a.cantidad>1 ? a.nombre+" × "+a.cantidad : a.nombre; }).join(" · ");
+  function ambientesTexto(amb, est){
+    var lista=amb.map(function(a){ return a.m2!=null ? a.nombre+" "+String(a.m2).replace(".",",")+" m²" : (a.cantidad>1?a.nombre+" × "+a.cantidad:a.nombre); }).join(" · ");
+    if(est) return lista+" — total interior "+String(est.interiorM2).replace(".",",")+" m²"+(est.terrazaM2?" + terraza "+String(est.terrazaM2).replace(".",",")+" m² aparte":"");
+    return lista;
   }
   function ajusteInstalaciones(inst){
     if(!inst) return {pct:0};
@@ -2009,7 +2060,7 @@ if (typeof module !== "undefined" && module.exports) {
     var banos=Math.max(0,e.banos||0), dormitorios=Math.max(0,e.dormitorios||0);
     var inst=e.instalaciones||{};
     var tamCocina=e.cocinaCfg?e.cocinaCfg.tamano:"mediana";
-    var m2Cocina=C.superficieCocinaM2[tamCocina]||C.superficieCocinaM2.mediana;
+    var m2Cocina=e.cocinaM2||C.superficieCocinaM2[tamCocina]||C.superficieCocinaM2.mediana;
     var m2Bano=C.superficieBanoM2;
     var mover=0; (e.banosConfig||[]).forEach(function(b){
       if(b.distribucion==="cambiar") mover+=b.cantidad||1; });
@@ -2184,7 +2235,6 @@ if (typeof module !== "undefined" && module.exports) {
   // que el nivel quede casi igual que con el scopeFactor anterior
   // (ej. solo cocina, 110 m², media: antes 20.625 €; 10 m² × 625 × 3,5 = 21.875 €).
   var last = null;
-  var tipologiaBase = "referencia"; // base de ambientes por defecto; personalizado = la más cercana
   function leerBanosConfig(){
     var bloques = [];
     document.querySelectorAll("#listaBanos .bloque-bano").forEach(function(b){
@@ -2218,14 +2268,15 @@ if (typeof module !== "undefined" && module.exports) {
     var esIntegral = tipo === "integral";
     var hayCocina = tipo === "cocina" || tipo === "cocina-banos" || esIntegral;
     var hayBano = tipo === "cocina-banos" || tipo === "bano" || esIntegral;
-    var tamanoEl = document.querySelector('input[name="integral_tamano"]:checked');
+    var tamanoEl = document.querySelector('input[name="vivienda_tipo"]:checked');
     var esPersonalizado = !tamanoEl || tamanoEl.value === "personalizado";
+    var tw=document.getElementById("viviendaTamanoWrap"); if(tw) tw.hidden = esPersonalizado;
     document.getElementById("field-tamano-integral").hidden = !esIntegral;
     document.getElementById("field-m2-vivienda").hidden = !esIntegral || !esPersonalizado;
     document.getElementById("field-m2-interior").hidden = !esIntegral || !esPersonalizado;
     document.getElementById("field-m2-terraza").hidden = !esIntegral || !esPersonalizado;
     document.getElementById("field-banos").hidden = true; // manda el configurador de baños (tipo/cantidad) en todos los tipos
-    document.getElementById("field-dormitorios").hidden = !esIntegral;
+    document.getElementById("field-dormitorios").hidden = true; // dormitorios salen de los ambientes estándar
     document.getElementById("field-acceso").hidden = !esIntegral; // acceso solo en integral
     document.getElementById("field-instalaciones").hidden = !esIntegral; // calefacción/aire/ventanas/cocina/armarios: integral
     document.getElementById("field-ambientes").hidden = !esIntegral;
@@ -2272,7 +2323,8 @@ if (typeof module !== "undefined" && module.exports) {
     var cocinaCfg = null, banosConfig = [], detalleBanos = "", ficha = "";
     var totLow, totHigh, totalSinIva = null, totalConIva = null, reserva = null, cocinaSinIva = 0, banosSinIva = 0;
     var instalaciones = leerInstalaciones();
-    var ambientesMarcados = leerAmbientesMarcados();
+    var ambientesEstandar = tipo==="integral" ? leerAmbientesEstandar() : null;
+    var ambientesMarcados = ambientesEstandar ? ambientesEstandar.rooms.map(function(r){return r.id;}) : [];
     if(tipo === "integral"){
       banosConfig = leerBanosConfig();
       banos = banosConfig.reduce(function(s2,b){ return s2 + b.cantidad; }, 0) || 1;
@@ -2283,26 +2335,24 @@ if (typeof module !== "undefined" && module.exports) {
         encimera: document.querySelector('input[name="cocina_encimera"]:checked').value,
         descripcion: (document.getElementById("cocinaPersonalizada").value || "").trim()
       };
-      dormitorios = parseInt(document.getElementById("dormitorios").value,10) || 2;
+      dormitorios = ambientesEstandar.dormitorios || (plantillaIdActual().indexOf("estudio")===0 ? 1 : 0);
+      banos = Math.max(1, ambientesEstandar.banos);
+      var cantB=document.querySelector("#listaBanos .bloque-bano .bano-cantidad");
+      if(cantB) cantB.value=String(Math.min(3,banos));
+      document.getElementById("dormitorios").value=String(Math.max(1,Math.min(6,dormitorios||1)));
       var accesoEl = document.querySelector('input[name="acceso"]:checked');
       acceso = accesoEl ? accesoEl.value : "con-ascensor";
-      var tamanoEl2 = document.querySelector('input[name="integral_tamano"]:checked');
-      tamanoIntegral = tamanoEl2 ? tamanoEl2.value : "personalizado";
-      var preset = INTEGRAL_TAMANO[tamanoIntegral];
-      tamanoIntegralLabel = preset ? preset.label : "Personalizado";
-      var mInt, mTer;
-      if(preset && preset.m2){
-        // Predeterminado del cronograma: alimenta precio y plazoMotor
-        // igual que si el cliente escribiera ese tamaño.
-        mInt = preset.m2; mTer = 0;
-        document.getElementById("m2Interior").value = mInt;
-        document.getElementById("m2Terraza").value = 0;
-      } else {
-        mInt = parseFloat(document.getElementById("m2Interior").value);
-        if(!isFinite(mInt) || mInt<10) mInt = 10;
-        mTer = parseFloat(document.getElementById("m2Terraza").value);
-        if(!isFinite(mTer) || mTer<0) mTer = 0;
-      }
+      tamanoIntegral = ambientesEstandar.plantilla;
+      var vt=document.querySelector('input[name="vivienda_tipo"]:checked').value;
+      var vs=document.querySelector('input[name="vivienda_tamano"]:checked').value;
+      tamanoIntegralLabel = VIVIENDA_LABEL[vt] + (vt==="personalizado" ? "" : " " + TAMANO_LABEL[vs]);
+      var mInt = ambientesEstandar.interiorM2, mTer = ambientesEstandar.terrazaM2;
+      document.getElementById("m2Interior").value = mInt;
+      document.getElementById("m2Terraza").value = mTer;
+      // Cocina: tamaño desde su superficie estándar exacta
+      var cocinaM2Est = ambientesEstandar.cocinaM2 || 10;
+      cocinaCfg.tamano = cocinaM2Est<6.5?"pequena":cocinaM2Est<15?"mediana":cocinaM2Est<=25?"grande":"muy-grande";
+      var cr=document.querySelector('input[name="cocina_tamano"][value="'+cocinaCfg.tamano+'"]'); if(cr) cr.checked=true;
       m2Interior = mInt; m2Terraza = mTer;
       m2 = mInt + mTer;
       document.getElementById("m2").value = m2;
@@ -2317,12 +2367,12 @@ if (typeof module !== "undefined" && module.exports) {
       var plazoPrev = planeamientoAutomatico({tipo:tipo,m2:m2,m2Terraza:mTer,calidad:calidad,
         banos:banos,dormitorios:dormitorios,cocinaCfg:cocinaCfg,banosConfig:banosConfig,
         inicio:inicio,instalaciones:instalaciones,ambientesMarcados:ambientesMarcados,
-        tipologia:tipologiaBase}, new Date());
+        ambientesEstandar:ambientesEstandar,cocinaM2:ambientesEstandar.cocinaM2}, new Date());
       var ambTmp = generarAmbientes({tipo:tipo,m2:m2,m2Terraza:mTer,banos:banos,
         dormitorios:dormitorios,instalaciones:instalaciones,
-        ambientesMarcados:ambientesMarcados,tipologia:tipologiaBase});
+        ambientesMarcados:ambientesMarcados,ambientesEstandar:ambientesEstandar});
       var nAmbTmp = ambTmp.reduce(function(s,a){return s+a.cantidad;},0);
-      var m2CocinaTmp = VALORA_CONFIG_PROVISIONAL.superficieCocinaM2[cocinaCfg.tamano] || 10;
+      var m2CocinaTmp = ambientesEstandar.cocinaM2 || VALORA_CONFIG_PROVISIONAL.superficieCocinaM2[cocinaCfg.tamano] || 10;
       var precioCalc = calcularConPrecios({tipo:tipo,calidad:calidad,m2:m2,m2Terraza:mTer,
         dormitorios:dormitorios,banos:banos,ambientes:nAmbTmp,
         cocinaMl:Math.max(2.4,m2CocinaTmp*0.55),cocinaM2:m2CocinaTmp,
@@ -2388,11 +2438,13 @@ if (typeof module !== "undefined" && module.exports) {
       cp:(cpValido ? cpRaw : ""), totLow:totLow, totHigh:totHigh,
       totalSinIva:totalSinIva, totalConIva:totalConIva, reserva:reserva,
       cocinaSinIva:cocinaSinIva, banosSinIva:banosSinIva,
-      instalaciones:instalaciones, ambientesMarcados:ambientesMarcados,
+      instalaciones:instalaciones, ambientesMarcados:ambientesMarcados, ambientesEstandar:ambientesEstandar,
       plazoDetalle:null, // sin plazo fijo: se calcula al enviar (planeamiento automatico)
       chapters:CHAPTERS[tipo] };
-    last.ambientes = generarAmbientes({tipo:tipo,m2:m2,m2Terraza:m2Terraza,banos:banos,dormitorios:dormitorios,instalaciones:instalaciones,ambientesMarcados:ambientesMarcados,tipologia:tipologiaBase});
-    last.ambientesTexto = ambientesTexto(last.ambientes);
+    last.ambientes = generarAmbientes({tipo:tipo,m2:m2,m2Terraza:m2Terraza,banos:banos,dormitorios:dormitorios,instalaciones:instalaciones,ambientesMarcados:ambientesMarcados,ambientesEstandar:ambientesEstandar});
+    last.ambientesTexto = ambientesTexto(last.ambientes, last.ambientesEstandar);
+    last.metradosAmbientes = last.ambientesEstandar ? metradosAmbientes(last.ambientesEstandar, calidad) : null;
+    var sa=document.getElementById("sumaAmbientes"); if(sa && last.ambientesEstandar) sa.textContent="Total interior: "+String(last.ambientesEstandar.interiorM2).replace(".",",")+" m²"+(last.ambientesEstandar.terrazaM2?" · terraza aparte: "+String(last.ambientesEstandar.terrazaM2).replace(".",",")+" m²":"");
     var totalRef = totalSinIva;
     last.precioDetalle = (typeof precioDetalleIntegral !== "undefined") ? precioDetalleIntegral : null;
     last.capitulos = last.precioDetalle && last.precioDetalle.capitulos.length
@@ -2443,28 +2495,28 @@ if (typeof module !== "undefined" && module.exports) {
     var cant0=document.querySelector("#listaBanos .bloque-bano .bano-cantidad");
     if(cant0) cant0.value="2"; // planta de referencia por defecto: 2 baños
   })();
-  aplicarAmbientesTipologia("referencia");
+  cargarPlantillaAmbientes();
   updateFields(); calc();
   document.getElementById("calcForm").addEventListener("change", function(ev){
-    if(ev.target && ev.target.name==="integral_tamano"){
-      var preset=INTEGRAL_TAMANO[ev.target.value];
-      if(preset && preset.banos){
-        document.getElementById("banos").value=String(Math.min(3,preset.banos));
-        document.getElementById("dormitorios").value=String(preset.dormitorios);
-        var cant=document.querySelector("#listaBanos .bloque-bano .bano-cantidad");
-        if(cant) cant.value=String(Math.min(3,preset.banos));
-      }
-      if(ev.target.value==="personalizado"){
-        tipologiaBase = tipologiaCercana(parseFloat(document.getElementById("m2Interior").value)||90);
-        aplicarAmbientesTipologia(tipologiaBase);
-      } else {
-        tipologiaBase = ev.target.value;
-        aplicarAmbientesTipologia(ev.target.value);
-      }
+    if(ev.target && (ev.target.name==="vivienda_tipo" || ev.target.name==="vivienda_tamano")){
+      cargarPlantillaAmbientes();
+    }
+    if(ev.target && ev.target.classList && ev.target.classList.contains("amb-check")){
+      ambientesState[parseInt(ev.target.getAttribute("data-i"),10)].included = ev.target.checked;
     }
     updateFields(); calc();
   });
-  document.getElementById("calcForm").addEventListener("input", function(){ calc(); });
+  document.getElementById("calcForm").addEventListener("input", function(ev){
+    if(ev.target && ev.target.classList && ev.target.classList.contains("amb-superficie")){
+      var i=parseInt(ev.target.getAttribute("data-i"),10);
+      var v=parseFloat(ev.target.value); ambientesState[i].m2=isFinite(v)&&v>=0?v:0;
+    }
+    if(ev.target && ev.target.id==="m2Interior" && plantillaIdActual()==="personalizado"){
+      var obj=parseFloat(ev.target.value);
+      if(isFinite(obj)&&obj>=10){ distribuirPersonalizado(ambientesState,obj); renderAmbientesEstandar(); }
+    }
+    calc();
+  });
 
   // Gamas interactivas: tarjeta encendida + frase solo al cambiar de nivel.
   // La gama activa por defecto el nivel de cocina en VALORA si hay cocina,
@@ -2954,12 +3006,12 @@ if (typeof module !== "undefined" && module.exports) {
       last.plazoDetalle = planeamientoAutomatico({tipo:last.tipo,m2:last.m2,m2Terraza:last.m2Terraza,
         calidad:last.calidad,banos:last.banos,dormitorios:last.dormitorios,cocinaCfg:last.cocinaCfg,
         banosConfig:last.banosConfig,inicio:last.inicio,instalaciones:last.instalaciones,
-        ambientesMarcados:last.ambientesMarcados,tipologia:tipologiaBase}, new Date());
+        ambientesMarcados:last.ambientesMarcados,ambientesEstandar:last.ambientesEstandar,cocinaM2:last.ambientesEstandar?last.ambientesEstandar.cocinaM2:null}, new Date());
       last.plazo = last.plazoDetalle.texto;
       last.indirectoInterno = indirectosPorPlazo(last.plazoDetalle.diasObra);
       // Precio con los días de obra del planeamiento al enviar
       try{
-        var m2CocinaEnv = last.cocinaCfg ? (VALORA_CONFIG_PROVISIONAL.superficieCocinaM2[last.cocinaCfg.tamano] || 10) : 10;
+        var m2CocinaEnv = last.ambientesEstandar ? last.ambientesEstandar.cocinaM2 : (last.cocinaCfg ? (VALORA_CONFIG_PROVISIONAL.superficieCocinaM2[last.cocinaCfg.tamano] || 10) : 10);
         var nAmbEnv = (last.ambientes||[]).reduce(function(s,a){return s+a.cantidad;},0);
         last.precioDetalle = calcularConPrecios({tipo:last.tipo,calidad:last.calidad,
           m2:last.m2,m2Terraza:last.m2Terraza,dormitorios:last.dormitorios,banos:last.banos,
@@ -3055,6 +3107,8 @@ if (typeof module !== "undefined" && module.exports) {
       ambientes: last.ambientesTexto || "—",
       ambientes_marcados: (last.ambientesMarcados||[]).join(", "),
       ambientes_json: JSON.stringify(last.ambientes || []),
+      ambientes_estandar_json: JSON.stringify(last.ambientesEstandar || {}),
+      metrados_ambientes_json: JSON.stringify(last.metradosAmbientes || {}),
       capitulos_json: JSON.stringify(last.capitulos || []),
       indirecto_interno_json: JSON.stringify(last.indirectoInterno || {}),
       delta_gama_interno_json: JSON.stringify(last.deltaGamaInterno || {}),
@@ -3122,6 +3176,8 @@ if (typeof module !== "undefined" && module.exports) {
       fd.append("ambientes", last.ambientesTexto || "");
       fd.append("ambientes_marcados", (last.ambientesMarcados||[]).join(","));
       fd.append("ambientes_json", JSON.stringify(last.ambientes || []));
+      fd.append("ambientes_estandar_json", JSON.stringify(last.ambientesEstandar || {}));
+      fd.append("metrados_ambientes_json", JSON.stringify(last.metradosAmbientes || {}));
       fd.append("capitulos_json", JSON.stringify(last.capitulos || []));
       fd.append("indirecto_interno_json", JSON.stringify(last.indirectoInterno || {}));
       fd.append("delta_gama_interno_json", JSON.stringify(last.deltaGamaInterno || {}));
