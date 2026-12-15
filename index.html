@@ -2614,6 +2614,60 @@ if (typeof module !== "undefined" && module.exports) {
     }
   });
 
+
+  /* BARRIDO TRAS ENVIO EXITOSO (15/12/2026, orden de Renato): al
+     confirmar el Worker el expediente, se borran TODOS los datos del
+     formulario y se vuelve a los valores por defecto, sin datos
+     personales en la pagina. Si el envio falla NO se barre: los datos
+     quedan escritos para corregir y reintentar. */
+  function barrerFormularioValora(){
+    var calcForm = document.getElementById("calcForm");
+    var leadForm = document.getElementById("leadForm");
+    if(calcForm) calcForm.reset();
+    if(leadForm) leadForm.reset();
+    // Textos libres y contacto: vacios de forma explicita, no solo reset.
+    ["leadName","leadEmail","leadPhone","leadHoneypot","cp","alcance","cocinaPersonalizada"].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.value = "";
+    });
+    // Baños: fuera bloques añadidos; el primero a su defecto (2 unidades).
+    var bloques = document.querySelectorAll("#listaBanos .bloque-bano");
+    bloques.forEach(function(b, i){ if(i > 0) b.remove(); });
+    var b0 = document.querySelector("#listaBanos .bloque-bano");
+    if(b0){
+      var titulo = b0.querySelector(".titulo-bano"); if(titulo) titulo.textContent = "Baño 1";
+      var quitar = b0.querySelector(".btn-quitar"); if(quitar) quitar.hidden = true;
+      var cant = b0.querySelector(".bano-cantidad"); if(cant) cant.value = "2";
+      b0.querySelectorAll(".bano-tipo").forEach(function(r){ r.name = "bano-tipo-0"; r.checked = r.value === "ducha"; });
+      b0.querySelectorAll(".bano-distribucion").forEach(function(r){ r.name = "bano-distribucion-0"; r.checked = r.value === "mantener"; });
+      b0.querySelectorAll(".bano-extra").forEach(function(x){ x.checked = false; });
+      var rem = b0.querySelector(".bano-remocion"); if(rem) rem.checked = true;
+      var desc = b0.querySelector(".bano-descripcion"); if(desc) desc.value = "";
+      var pers = b0.querySelector(".bano-personalizado"); if(pers) pers.hidden = true;
+    }
+    var btnAnadir = document.getElementById("anadirBano"); if(btnAnadir) btnAnadir.hidden = false;
+    // Ambientes y terraza: estado en memoria fuera y plantilla por
+    // defecto (2 dormitorios mediano, terraza desactivada).
+    declaradaManual = false;
+    ambientesState = [];
+    cargarPlantillaAmbientes();
+    // Gama: tarjeta Superior encendida sin frase, como al cargar;
+    // sin memoria de cambios manuales de cocina.
+    gamaCocinaManual = {};
+    document.querySelectorAll(".gama[data-gama]").forEach(function(card){
+      var activa = card.getAttribute("data-gama") === "superior";
+      card.classList.toggle("destaca", activa);
+      card.setAttribute("aria-pressed", activa ? "true" : "false");
+      var tag = card.querySelector(".gama-frase"); if(tag) tag.hidden = true;
+    });
+    // Desplegables cerrados y consentimientos a su defecto.
+    ["field-ambientes","field-instalaciones"].forEach(function(id){
+      var d = document.getElementById(id); if(d) d.open = false;
+    });
+    var pr = document.getElementById("privRequired"); if(pr) pr.checked = true;
+    var pm = document.getElementById("privMarketing"); if(pm) pm.checked = false;
+    last = null;
+    updateFields(); calc();
+  }
   function showToast(){
     var t = document.getElementById("sendToast");
     if(!t) return;
@@ -3335,8 +3389,7 @@ if (typeof module !== "undefined" && module.exports) {
         ok.classList.add("show");
         showToast();
         window.setTimeout(function(){ ok.classList.remove("show"); }, 8000);
-        e.target.reset();
-        var pr = document.getElementById("privRequired"); if(pr) pr.checked = false;
+        barrerFormularioValora();
       } else {
         enviarRescateFormspree(result.data).then(mostrarErrorEnvio);
       }
