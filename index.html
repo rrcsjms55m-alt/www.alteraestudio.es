@@ -2464,7 +2464,7 @@ if (typeof module !== "undefined" && module.exports) {
       reserva = precioCalc.imprevistos;
       totLow = totalSinIva; totHigh = totalSinIva;
       var precioDetalleIntegral = precioCalc;
-      ficha = "AE-INTEGRAL-" + calidad.toUpperCase() + "-01";
+      ficha = "AE-INTEGRAL-" + calidad.toUpperCase().replace("Á","A") + "-01";
     } else {
       if(tipo === "cocina" || tipo === "cocina-banos"){
         cocinaCfg = {
@@ -2474,14 +2474,14 @@ if (typeof module !== "undefined" && module.exports) {
           descripcion: (document.getElementById("cocinaPersonalizada").value || "").trim()
         };
         afectada += COCINA_TAMANO[cocinaCfg.tamano] ? COCINA_TAMANO[cocinaCfg.tamano].m2 : 25;
-        ficha = "AE-COCINA-" + calidad.toUpperCase() + "-01";
+        ficha = "AE-COCINA-" + calidad.toUpperCase().replace("Á","A") + "-01";
       }
       if(tipo === "bano" || tipo === "cocina-banos"){
         banosConfig = leerBanosConfig();
         banos = banosConfig.reduce(function(s2,b){ return s2 + b.cantidad; }, 0);
         afectada += banos * 5;
         detalleBanos = detalleBanosTexto(banosConfig);
-        ficha = (ficha ? ficha + " + " : "") + "AE-BANO-" + calidad.toUpperCase() + "-01";
+        ficha = (ficha ? ficha + " + " : "") + "AE-BANO-" + calidad.toUpperCase().replace("Á","A") + "-01";
       }
       var plazoPrevP = planeamientoAutomatico({tipo:tipo,calidad:calidad,banos:banos,
         cocinaCfg:cocinaCfg,banosConfig:banosConfig,inicio:inicio}, new Date());
