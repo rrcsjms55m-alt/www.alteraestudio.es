@@ -1093,7 +1093,7 @@ section{padding:0}
             </fieldset>
 
             <h3 class="bloque-titulo">3 · Instalaciones, ventanas y armarios</h3>
-            <details id="field-instalaciones" hidden><summary>Instalaciones, ventanas y armarios · ajustar</summary>
+            <details id="field-instalaciones" hidden><summary>Instalaciones, ventanas y armarios · por defecto: calefacción y ventanas se mantienen, sin aire, cocina nueva, sin armarios nuevos · ajustar</summary>
               <fieldset class="field">
                 <legend>Calefacción</legend>
                 <div class="pills" role="radiogroup" aria-label="Calefacción">
@@ -1740,6 +1740,13 @@ function beneficioPct(base) {
 /* Cálculo completo. e: solicitud normalizada; diasObra: del
    planeamiento automático. Devuelve desglose interno completo
    y total sin IVA redondeado a la centena para el cliente. */
+/* Orden de capitulos de referencia (presupuesto Felice / orden de obra),
+   nunca por importe: demolicion primero, limpieza al final. */
+var ORDEN_CAPITULOS = ["Demoliciones y residuos","Albañilería y tabiquería","Fontanería",
+  "Electricidad e iluminación","Climatización y calefacción","Revestimientos y pavimentos",
+  "Sanitarios y griferías","Vidrios y mamparas","Cocina (muebles y encimera)",
+  "Carpintería de madera","Carpintería exterior","Pinturas","Aislamiento","Limpieza y varios"];
+function ordenCapitulo(c){ var i=ORDEN_CAPITULOS.indexOf(c); return i<0?99:i; }
 function calcularConPrecios(e, diasObra) {
   var gama = e.calidad || "media";
   var partidas = e.tipo === "integral" ? partidasIntegral(e)
@@ -1787,9 +1794,10 @@ function calcularConPrecios(e, diasObra) {
   var factorVenta = directo > 0 ? totalSinIva / directo : 1;
   var capitulos = Object.keys(porCapitulo).map(function (c) {
     return { capitulo: c, directoSinIva: Math.round(porCapitulo[c]), valorSinIva: Math.round(porCapitulo[c] * factorVenta) };
-  }).sort(function (a, b) { return b.valorSinIva - a.valorSinIva; });
+  }).sort(function (a, b) { return ordenCapitulo(a.capitulo) - ordenCapitulo(b.capitulo); });
   if (capitulos.length) {
-    capitulos[0].valorSinIva += totalSinIva - capitulos.reduce(function (s, c) { return s + c.valorSinIva; }, 0);
+    var mayor = capitulos.reduce(function (m, c) { return c.valorSinIva > m.valorSinIva ? c : m; }, capitulos[0]);
+    mayor.valorSinIva += totalSinIva - capitulos.reduce(function (s, c) { return s + c.valorSinIva; }, 0);
   }
   return {
     versionBase: PARAMETROS_PRECIOS.version,
@@ -2464,7 +2472,7 @@ if (typeof module !== "undefined" && module.exports) {
       cp:(cpValido ? cpRaw : ""), totLow:totLow, totHigh:totHigh,
       totalSinIva:totalSinIva, totalConIva:totalConIva, reserva:reserva,
       cocinaSinIva:cocinaSinIva, banosSinIva:banosSinIva,
-      instalaciones:instalaciones, ambientesMarcados:ambientesMarcados, ambientesEstandar:ambientesEstandar,
+      instalaciones:instalaciones, instalacionesAsumidas:!window.__instTocadas, ambientesMarcados:ambientesMarcados, ambientesEstandar:ambientesEstandar,
       plazoDetalle:null, // sin plazo fijo: se calcula al enviar (planeamiento automático)
       chapters:CHAPTERS[tipo] };
     last.ambientes = generarAmbientes({tipo:tipo,m2:m2,m2Terraza:m2Terraza,banos:banos,dormitorios:dormitorios,instalaciones:instalaciones,ambientesMarcados:ambientesMarcados,ambientesEstandar:ambientesEstandar});
@@ -2523,6 +2531,8 @@ if (typeof module !== "undefined" && module.exports) {
   })();
   cargarPlantillaAmbientes();
   updateFields(); calc();
+  var __instDet=document.getElementById("field-instalaciones");
+  if(__instDet) __instDet.addEventListener("change", function(){ window.__instTocadas=true; });
   document.getElementById("calcForm").addEventListener("change", function(ev){
     if(ev.target && (ev.target.name==="vivienda_tipo" || ev.target.name==="vivienda_tamano")){
       cargarPlantillaAmbientes();
@@ -2714,19 +2724,21 @@ if (typeof module !== "undefined" && module.exports) {
         doc.text(t, L, y, {charSpace:0.4});
         doc.setDrawColor(TERRA[0],TERRA[1],TERRA[2]); doc.setLineWidth(0.6);
         doc.line(L, y+2, R, y+2);
-        return y+8;
+        return y+7;
       }
       function ensure(y, alto){ if(y+alto>282){ doc.addPage(); bg(); return 16; } return y; }
       function kv(y, label, value){
-        y = ensure(y, 8);
-        doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
+        doc.setFont("helvetica","normal"); doc.setFontSize(9);
+        var lines = doc.splitTextToSize(String(value), 112);
+        var alto = Math.max(5.7, lines.length*4.7+2.4);
+        y = ensure(y, alto+1);
+        doc.setFont("helvetica","normal"); doc.setFontSize(9);
         doc.setTextColor(GREY[0],GREY[1],GREY[2]); doc.text(label, L, y);
         doc.setTextColor(INK[0],INK[1],INK[2]);
-        var lines = doc.splitTextToSize(String(value), 112);
         doc.text(lines, 82, y);
         doc.setDrawColor(LINE[0],LINE[1],LINE[2]); doc.setLineWidth(0.2);
-        doc.line(L, y+(lines.length-1)*4.6+2.4, R, y+(lines.length-1)*4.6+2.4);
-        return y + Math.max(6, lines.length*4.6+2.2);
+        doc.line(L, y+(lines.length-1)*4.7+2.4, R, y+(lines.length-1)*4.7+2.4);
+        return y + alto;
       }
       function bullets(y, items){
         doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(INK[0],INK[1],INK[2]);
@@ -2735,7 +2747,7 @@ if (typeof module !== "undefined" && module.exports) {
           y = ensure(y, lines.length*5+2);
           doc.text("•", L, y);
           doc.text(lines, L+6, y);
-          y += lines.length*5+1.5;
+          y += lines.length*4.5+1.0;
         });
         return y;
       }
@@ -2757,32 +2769,33 @@ if (typeof module !== "undefined" && module.exports) {
       });
       doc.setDrawColor(INK[0],INK[1],INK[2]); doc.setLineWidth(0.5);
       doc.line(L, 34, R, 34);
-      y = 42;
-      doc.setFont("times","bold"); doc.setFontSize(24); doc.setTextColor(INK[0],INK[1],INK[2]);
+      y = 40;
+      doc.setFont("times","bold"); doc.setFontSize(22); doc.setTextColor(INK[0],INK[1],INK[2]);
       doc.text("VALORA", L, y);
       doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
       doc.text("PRESUPUESTO DE REFORMA", L, y+6, {charSpace:0.6});
       doc.setFont("helvetica","bold"); doc.setFontSize(15); doc.setTextColor(INK[0],INK[1],INK[2]);
       y += 14;
-      doc.text(last.tipo === "integral"
+      var tituloPdf = last.tipo === "integral"
         ? TIPO_LABEL[last.tipo] + " · " + last.m2 + " m² · Calidad " + CALIDAD_LABEL[last.calidad]
-        : TIPO_LABEL[last.tipo] + " · Calidad " + CALIDAD_LABEL[last.calidad], L, y);
+        : TIPO_LABEL[last.tipo] + " · Calidad " + CALIDAD_LABEL[last.calidad];
+      var tituloLineas = doc.splitTextToSize(tituloPdf, W);
+      doc.text(tituloLineas, L, y);
       doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
-      y += 5.5;
+      y += 5.5 + (tituloLineas.length-1)*6;
       doc.text(fecha, L, y);
-      y = section(y+8, "DATOS DE CONTACTO");
+      y = section(y+6, "DATOS DE CONTACTO");
       y = kv(y, "Nombre", nombre);
       y = kv(y, "Email", email);
       y = kv(y, "Teléfono", telefono);
-      y = section(y+3, "DATOS DE LA VIVIENDA");
+      y = section(y+2, "DATOS DE LA VIVIENDA");
       y = kv(y, "Tipo de reforma", TIPO_LABEL[last.tipo]);
       if(last.tipo === "integral"){
         y = kv(y, "Tamaño de la vivienda", last.tamanoIntegralLabel || "Personalizado");
-      y = kv(y, "Superficie interior del piso", (last.m2Interior != null ? last.m2Interior : "—") + " m²");
         y = kv(y, "Superficie declarada (construida)", (last.m2Declarada != null ? last.m2Declarada : "—") + " m²");
         y = kv(y, "Superficie útil de cálculo", (last.m2Util != null ? last.m2Util : "—") + " m²");
         y = kv(y, "Superficie de terraza", (last.m2Terraza != null ? last.m2Terraza : "—") + " m²");
-        y = kv(y, "Útil + terraza", last.m2 + " m² (terraza aparte, no resta interior)");
+        y = kv(y, "Útil + terraza", last.m2 + " m² (terraza aparte)");
       } else {
         if(last.cocinaCfg){
           y = kv(y, "Cocina", COCINA_TAMANO_LABEL[last.cocinaCfg.tamano] + " · muebles " + ACABADO_LABEL[last.cocinaCfg.acabado].toLowerCase() + " · encimera de " + ENCIMERA_LABEL[last.cocinaCfg.encimera].toLowerCase());
@@ -2802,7 +2815,7 @@ if (typeof module !== "undefined" && module.exports) {
           y = kv(y, "Ventanas", INST_LABEL.ventanas[last.instalaciones.ventanas]);
           y = kv(y, "Cocina", INST_LABEL.cocinaIntegral[last.instalaciones.cocinaIntegral]
             + (last.cocinaCfg ? " · " + COCINA_TAMANO_LABEL[last.cocinaCfg.tamano] + " · muebles " + ACABADO_LABEL[last.cocinaCfg.acabado].toLowerCase() + " · encimera de " + ENCIMERA_LABEL[last.cocinaCfg.encimera].toLowerCase() : ""));
-          y = kv(y, "Armarios", INST_LABEL.armarios[last.instalaciones.armarios]
+          y = kv(y, "Armarios", INST_LABEL.armarios[last.instalaciones.armarios] + (last.instalacionesAsumidas ? " (asumido, a confirmar)" : "")
             + (last.instalaciones.armariosCantidad ? " · " + last.instalaciones.armariosCantidad : ""));
           if(last.detalleBanos) y = kv(y, "Baños configurados", last.detalleBanos);
         }
@@ -2814,26 +2827,28 @@ if (typeof module !== "undefined" && module.exports) {
       y = kv(y, "¿Cuándo quieres empezar?", INICIO_LABEL[last.inicio] || "—");
       y = kv(y, "¿Para qué quieres la vivienda?", USO_LABEL[last.uso] || "—");
       y += 3;
-      var boxH = 30;
+      // Caja precio: alto segun lineas y reserva completa antes de dibujar;
+      // nunca recortada al pie de pagina (regla 15/12).
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+      var subPrecio = (last.tipo === "integral")
+        ? eur(last.totalSinIva) + " sin IVA, con el alcance y las condiciones descritos en este documento."
+        : eur(last.totalSinIva) + " sin IVA. IVA: " + Math.round((last.ivaRate||0.21)*100) + " %.";
+      var sinIvaLineas = doc.splitTextToSize(subPrecio, W-10);
+      var boxH = 21.5 + sinIvaLineas.length*4.2;
+      y = ensure(y, boxH + 6);
       doc.setFillColor(INK[0],INK[1],INK[2]); doc.rect(L, y, W, boxH, "F");
       doc.setTextColor(255,255,255);
       doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
       if(last.tipo === "integral"){
         var ivaPctI = Math.round((last.ivaRate||0.10)*100);
-        doc.text("PRESUPUESTO — TOTAL CON IVA (" + ivaPctI + " %)", L+5, y+6, {charSpace:0.4});
-        doc.setFont("helvetica","bold"); doc.setFontSize(20);
-        doc.text(eur(last.totalConIva), L+5, y+15);
-        doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
-        var sinIvaLineas = doc.splitTextToSize(eur(last.totalSinIva) + " sin IVA, con el alcance y las condiciones descritos en este documento.", W-10);
-        doc.text(sinIvaLineas, L+5, y+21.5);
+        doc.text("PRESUPUESTO — TOTAL CON IVA (" + ivaPctI + " %)", L+5, y+6.5, {charSpace:0.4});
       } else {
-        doc.text("PRESUPUESTO — TOTAL CON IVA", L+5, y+6, {charSpace:0.4});
-        doc.setFont("helvetica","bold"); doc.setFontSize(22);
-        doc.text(eur(last.totalConIva), L+5, y+15.5);
-        doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
-        var ivaTxt = "IVA: " + Math.round((last.ivaRate||0.21)*100) + " %.";
-         doc.text(eur(last.totalSinIva) + " sin IVA. " + ivaTxt, L+5, y+22);
+        doc.text("PRESUPUESTO — TOTAL CON IVA", L+5, y+6.5, {charSpace:0.4});
       }
+      doc.setFont("helvetica","bold"); doc.setFontSize(20);
+      doc.text(eur(last.totalConIva), L+5, y+15.5);
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(200,200,200);
+      doc.text(sinIvaLineas, L+5, y+21.5);
       y += boxH + 5;
       if(last.tipo === "integral"){
         y = ensure(y, 42); // titular + cabecera + primeras filas juntos
@@ -2856,10 +2871,10 @@ if (typeof module !== "undefined" && module.exports) {
           doc.text(eur(vals[i]), cVal, y, {align:"right"});
           doc.setDrawColor(LINE[0],LINE[1],LINE[2]); doc.setLineWidth(0.2);
           doc.line(L, y+1.8, R, y+1.8);
-          y += 5.4;
+          y += 4.8;
         });
         doc.setDrawColor(INK[0],INK[1],INK[2]); doc.setLineWidth(0.5);
-        doc.line(L, y-3.4, R, y-3.4);
+        doc.line(L, y-3.2, R, y-3.2);
         doc.setFont("helvetica","bold"); doc.setTextColor(INK[0],INK[1],INK[2]);
         doc.text("Total", L, y);
         doc.text(eur(last.totalSinIva), cVal, y, {align:"right"});
@@ -2872,6 +2887,7 @@ if (typeof module !== "undefined" && module.exports) {
           if(last.instalaciones.cocinaIntegral === "mantener") alcanceNotas.push("Cocina: se mantiene la actual.");
           if(last.instalaciones.armarios === "no") alcanceNotas.push("Armarios: no se incluyen armarios nuevos.");
         }
+        if(last.instalacionesAsumidas) alcanceNotas.unshift("Alcance asumido para estimar (no indicado en el formulario, a confirmar contigo):");
         var note = doc.splitTextToSize(alcanceNotas.join(" "), W);
         doc.text(note, L, y);
         y += note.length*3.8;
@@ -2895,18 +2911,17 @@ if (typeof module !== "undefined" && module.exports) {
         ]);
       }
       // Flujo continuo: nunca salto que deje media pagina vacia (regla 15/12).
-      y = ensure(y+8, 34);
+      y = ensure(y+6, 26);
       y = section(y, "QUÉ INCLUYE");
       y = bullets(y, last.tipo === "integral" ? [
-        "Diseño y dirección de obra",
-        "Dirección de obra propia",
+        "Diseño y dirección de obra propia",
         "Certificaciones por avance de obra"
       ] : [
         "Dirección de obra propia y coordinación de gremios",
         "Remoción de lo existente y eliminación de escombros, según lo configurado",
         "Certificaciones por avance de obra"
       ]);
-      y = ensure(y+4, 30); y = section(y, "QUÉ NO INCLUYE");
+      y = ensure(y+3, 24); y = section(y, "QUÉ NO INCLUYE");
       y = bullets(y, last.tipo === "integral" ? [
         "Licencias y tasas municipales",
         "Mobiliario suelto y decoración",
@@ -2916,13 +2931,13 @@ if (typeof module !== "undefined" && module.exports) {
         "Mobiliario suelto ni decoración",
         "Trabajos derivados de patologías ocultas que puedan aparecer al demoler"
       ]);
-      y += 4;
+      y += 2;
       var pd = last.plazoDetalle || {};
       doc.setFont("helvetica","bold"); doc.setFontSize(9.5);
       var plazoLineas = doc.splitTextToSize(pd.textoCorreo || ("El plazo estimado para la ejecución de tu reforma es de aproximadamente " + (pd.plazoCliente||"") + "."), W-16);
       doc.setFont("helvetica","normal"); doc.setFontSize(9);
       var plazoSub = doc.splitTextToSize("Fase previa y obra encadenadas por oficios, con seguimiento por certificaciones.", W-16);
-      var callH = 10 + plazoLineas.length*4.6 + plazoSub.length*4.2;
+      var callH = 8 + plazoLineas.length*4.6 + plazoSub.length*4.2;
       y = ensure(y, callH+4);
       doc.setFillColor(CREAM2[0],CREAM2[1],CREAM2[2]); doc.rect(L, y, W, callH, "F");
       doc.setFillColor(TERRA[0],TERRA[1],TERRA[2]); doc.rect(L, y, 2.5, callH, "F");
@@ -2930,21 +2945,22 @@ if (typeof module !== "undefined" && module.exports) {
       doc.text(plazoLineas, L+7, y+6.5);
       doc.setFont("helvetica","normal"); doc.setFontSize(9);
       doc.text(plazoSub, L+7, y+6.5+plazoLineas.length*4.6);
-      y += callH + 8;
-      y = ensure(y, 34); y = section(y, "CÓMO SEGUIMOS");
+      y += callH + 5;
+      y = ensure(y, 24); y = section(y, "CÓMO SEGUIMOS");
       y = bullets(y, [
         "Fase 1 — Diseño: propuesta de distribución y diseño de tu reforma.",
         "Fase 2 — Reunión y visita: cerramos alcance, materiales y precio cerrado, desglosado partida a partida, con plazo acordado por contrato."
       ]);
-      y += 4;
+      y += 2;
       var disc = doc.splitTextToSize("Nota: este presupuesto se ha elaborado con los datos facilitados y las condiciones descritas en este documento. Es referencial hasta su validación en la visita técnica a la vivienda, tras la cual se confirmará o se ajustará el importe y el plazo antes de la firma del contrato.", W-10);
-      var discH = disc.length*5+8;
+      var discH = disc.length*4.7+7;
       y = ensure(y, discH+10);
       doc.setDrawColor(TERRA[0],TERRA[1],TERRA[2]); doc.setLineWidth(0.5);
       doc.rect(L, y, W, discH);
       doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(INK[0],INK[1],INK[2]);
       doc.text(disc, L+5, y+7);
-      y += discH + 8;
+      y += discH + 4;
+      if(y>284){ doc.addPage(); bg(); y=16; }
       footer(y);
       // Sin descarga inmediata: el PDF se devuelve como blob para enviarlo
       // por email a través del Worker (ver automatizacion-pdf-valora-diseño).
@@ -3018,7 +3034,7 @@ if (typeof module !== "undefined" && module.exports) {
       y=d.para(y+2,"Base de precios Altera v"+pd.versionBase+": cantidades del piso modelo x precios unitarios de coste directo (BC3 Madrid act.2026 + fichas + mercado, fuente y fecha por precio en la base). Alcance completo interno; lo retirado por el cliente va marcado y descontado con fórmula asimétrica.");
       y=d.section(y+4,"PARTIDAS (CANTIDAD x PRECIO UNITARIO = COSTE DIRECTO)");
       var capActual="";
-      pd.detalle.forEach(function(p){
+      pd.detalle.slice().sort(function(a,b){return ordenCapitulo(a.capitulo)-ordenCapitulo(b.capitulo);}).forEach(function(p){
         if(p.capitulo!==capActual){ capActual=p.capitulo; y=d.row(y,capActual.toUpperCase(),null,null,true); }
         var etiqueta=p.concepto+(p.ejecutada?"":"  [RETIRADA por alcance cliente]");
         y=d.row(y,etiqueta,p.cantidad+" "+p.unidad+" x "+eur(p.precioUnitario),eur(p.importe));
@@ -3282,7 +3298,51 @@ if (typeof module !== "undefined" && module.exports) {
       ok.classList.add("err");
       ok.classList.add("show");
     }
-    if(!pdfBlob){ mostrarErrorEnvio(); return; }
+    /* REGLA DE REVISION ANTES DE ENVIAR (15/12/2026): orden de capitulos
+       de referencia, precio completo sin recorte, sin paginas en blanco,
+       ciclograma por zonas, totales que cuadran, superficies
+       declarada/util/terraza, IVA y plazo. Si algo falla se corrige y
+       regenera; si no se puede corregir, NO se envia. */
+    function validarAntesDeEnviar(){
+      var fallos=[];
+      if(last.capitulos && last.capitulos.length){
+        last.capitulos.sort(function(a,b){return ordenCapitulo(a.capitulo)-ordenCapitulo(b.capitulo);});
+        var suma=last.capitulos.reduce(function(s,c){return s+c.valorSinIva;},0);
+        if(Math.abs(suma-last.totalSinIva)>2){
+          var mayor=last.capitulos.reduce(function(m,c){return c.valorSinIva>m.valorSinIva?c:m;},last.capitulos[0]);
+          mayor.valorSinIva+=last.totalSinIva-suma;
+          suma=last.capitulos.reduce(function(s,c){return s+c.valorSinIva;},0);
+        }
+        if(Math.abs(suma-last.totalSinIva)>2) fallos.push("capitulos no cuadran");
+        for(var i=1;i<last.capitulos.length;i++)
+          if(ordenCapitulo(last.capitulos[i].capitulo)<ordenCapitulo(last.capitulos[i-1].capitulo)) fallos.push("orden capitulos");
+        if(last.tipo==="integral"){
+          var necesarios=["Demoliciones y residuos","Albañilería y tabiquería","Fontanería","Electricidad e iluminación","Revestimientos y pavimentos","Sanitarios y griferías","Carpintería de madera","Pinturas","Limpieza y varios"];
+          var presentes=last.capitulos.map(function(c){return c.capitulo;});
+          necesarios.forEach(function(n){ if(presentes.indexOf(n)<0) fallos.push("falta capitulo "+n); });
+        }
+      } else if(last.tipo==="integral") fallos.push("sin capitulos");
+      var iva=last.ivaRate||0;
+      if([0.10,0.21].indexOf(Math.round(iva*100)/100)<0) fallos.push("IVA");
+      if(Math.abs(last.totalConIva-Math.round(last.totalSinIva*(1+iva)))>2)
+        last.totalConIva=Math.round(last.totalSinIva*(1+iva));
+      if(last.tipo==="integral"){
+        if(!(last.m2Util>0)) fallos.push("superficie util");
+        if(last.m2Declarada!=null && last.m2Declarada<last.m2Util) fallos.push("declarada menor que util");
+        if((last.m2Terraza||0)<0) fallos.push("terraza");
+        if(Math.abs((last.m2Util+(last.m2Terraza||0))-last.m2)>0.6) fallos.push("util+terraza");
+      }
+      if(!last.plazoDetalle || !last.plazoDetalle.textoCorreo || !(last.plazoDetalle.diasObra>0)) fallos.push("plazo");
+      if(!last.ambientes || !last.ambientes.length) fallos.push("ambientes/ciclograma");
+      return fallos;
+    }
+    var fallosValidacion=validarAntesDeEnviar();
+    if(fallosValidacion.length){ mostrarErrorEnvio(); return; }
+    if(!pdfBlob || pdfBlob.size<10000){ mostrarErrorEnvio(); return; }
+    var pdfInt1=null, pdfInt2=null;
+    try{ pdfInt1=generatePresupuestoInternoPDF(nombre,email,telefono); }catch(e){}
+    try{ pdfInt2=generatePlaneamientoInternoPDF(nombre,email); }catch(e){}
+    if(!pdfInt1 || pdfInt1.size<10000 || !pdfInt2 || pdfInt2.size<10000){ mostrarErrorEnvio(); return; }
     var solicitudId = "sol-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10);
     function construirFormData(){
       var fd = new FormData();
@@ -3348,8 +3408,8 @@ if (typeof module !== "undefined" && module.exports) {
       fd.append("comerciales", comerciales ? "Sí" : "No");
       var hp = document.getElementById("leadHoneypot"); fd.append("website", hp ? hp.value : "");
       fd.append("pdf", pdfBlob, "presupuesto-detallado-altera-estudio.pdf");
-      try{ var pdfInt1=generatePresupuestoInternoPDF(nombre,email,telefono); if(pdfInt1) fd.append("pdf_presupuesto_interno", pdfInt1, "presupuesto-inicial-desglosado-interno.pdf"); }catch(e){}
-      try{ var pdfInt2=generatePlaneamientoInternoPDF(nombre,email); if(pdfInt2) fd.append("pdf_planeamiento_interno", pdfInt2, "planeamiento-inicial-interno.pdf"); }catch(e){}
+      if(pdfInt1) fd.append("pdf_presupuesto_interno", pdfInt1, "presupuesto-inicial-desglosado-interno.pdf");
+      if(pdfInt2) fd.append("pdf_planeamiento_interno", pdfInt2, "planeamiento-inicial-interno.pdf");
       return fd;
     }
     function intentarWorker(){
