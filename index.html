@@ -1592,7 +1592,7 @@ var PRECIOS_ALTERA = {"demolicion_integral_m2": {"concepto": "Demolición integr
 function precioUnitario(clave, gama) {
   var p = PRECIOS_ALTERA[clave];
   if (!p) throw new Error("Precio no encontrado en base Altera: " + clave);
-  var v = p[gama] != null ? p[gama] : (gama==="superior" && p.media!=null && p.alta!=null ? Math.sqrt(p.media*p.alta) : p.media); // superior derivado declarado, ficha no cerrada
+  var v = p[gama] != null ? p[gama] : (gama==="superior" && p.media!=null && p.alta!=null ? (p.media<0 && p.alta<0 ? -1 : 1)*Math.sqrt(Math.abs(p.media*p.alta)) : p.media); // superior derivado declarado, ficha no cerrada
   if (v == null) throw new Error("Precio sin gama " + gama + ": " + clave);
   return v;
 }
