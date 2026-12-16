@@ -3334,10 +3334,40 @@ if (typeof module !== "undefined" && module.exports) {
       }
       if(!last.plazoDetalle || !last.plazoDetalle.textoCorreo || !(last.plazoDetalle.diasObra>0)) fallos.push("plazo");
       if(!last.ambientes || !last.ambientes.length) fallos.push("ambientes/ciclograma");
+      /* FILTRO DESCUENTOS (16/12/2026): cada exclusion declarada debe
+         tener partida retirada con importe comprobable y ninguna
+         partida ejecutada de ese grupo; si declara no incluido pero
+         el total no baja, se bloquea el envio y se alerta interno. */
+      if(last.tipo==="integral" && last.instalaciones){
+        var det=(last.precioDetalle&&last.precioDetalle.detalle)||[];
+        var excl=[];
+        if(last.instalaciones.armarios==="no") excl.push("armarios");
+        if(last.instalaciones.ventanas==="mantener") excl.push("ventanas");
+        if(last.instalaciones.calefaccion==="mantener"||last.instalaciones.calefaccion==="sin-calefaccion") excl.push("calefaccion");
+        if(last.instalaciones.cocinaIntegral==="mantener") excl.push("cocina");
+        excl.forEach(function(g){
+          var retirado=det.filter(function(d){return d.grupo===g&&!d.ejecutada;})
+            .reduce(function(s2,d){return s2+(d.importe||0);},0);
+          var cobrado=det.filter(function(d){return d.grupo===g&&d.ejecutada;})
+            .reduce(function(s2,d){return s2+(d.importe||0);},0);
+          if(!(retirado>0)) fallos.push("exclusion sin partida retirada: "+g);
+          if(cobrado>0) fallos.push("exclusion declarada pero cobrada: "+g+" "+cobrado+" EUR");
+        });
+        if(last.instalaciones.aire==="no"){
+          var aireCobrado=det.filter(function(d){return d.grupo==="aire"&&d.ejecutada;})
+            .reduce(function(s2,d){return s2+(d.importe||0);},0);
+          if(aireCobrado>0) fallos.push("aire declarado no pero cobrado: "+aireCobrado+" EUR");
+        }
+      }
       return fallos;
     }
     var fallosValidacion=validarAntesDeEnviar();
-    if(fallosValidacion.length){ mostrarErrorEnvio(); return; }
+    if(fallosValidacion.length){
+      try{ fetch("https://formspree.io/f/meakqngr",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+        body:JSON.stringify({_subject:"ALERTA VALORA — validacion descuentos bloquea envio — "+nombre,
+          nombre:nombre,email:email,fallos:fallosValidacion.join(" | "),total_sin_iva:last.totalSinIva})}); }catch(e){}
+      mostrarErrorEnvio(); return;
+    }
     if(!pdfBlob || pdfBlob.size<10000){ mostrarErrorEnvio(); return; }
     var pdfInt1=null, pdfInt2=null;
     try{ pdfInt1=generatePresupuestoInternoPDF(nombre,email,telefono); }catch(e){}
