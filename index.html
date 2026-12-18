@@ -863,7 +863,7 @@ section{padding:0}
   .pills[aria-label="Tipo de vivienda"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .pills[aria-label="Tamaño del piso"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .pills[aria-label="Tipo de vivienda"] label,.pills[aria-label="Tamaño del piso"] label{min-width:0}
-  .pills[aria-label="Tipo de vivienda"] .pill,.pills[aria-label="Tamaño del piso"] .pill{width:100%;min-width:0;justify-content:center;align-items:center;text-align:center;padding:.5rem .15rem;font-size:.86rem;white-space:nowrap}
+  .pills[aria-label="Tipo de vivienda"] .pill,.pills[aria-label="Tamaño del piso"] .pill{width:100%;min-width:0;justify-content:center;align-items:center;text-align:center;padding:.5rem .1rem;font-size:.8rem;white-space:nowrap;overflow:hidden}
   .pills[aria-label="Tamaño del piso"] .pill small{font-size:.72rem;white-space:nowrap}
   .quien{grid-template-columns:minmax(0,1fr)!important;max-width:none!important}
   .quien>div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:start}
@@ -993,9 +993,9 @@ section{padding:0}
             <fieldset class="field" id="field-tamano-integral">
               <div class="pills pills-fila" role="radiogroup" aria-label="Tipo de vivienda">
                 <label><input type="radio" name="vivienda_tipo" value="estudio" /><span class="pill">Estudio</span></label>
-                <label><input type="radio" name="vivienda_tipo" value="un_dormitorio" /><span class="pill">1 dormitorio</span></label>
-                <label><input type="radio" name="vivienda_tipo" value="dos_dormitorios" checked /><span class="pill">2 dormitorios</span></label>
-                <label><input type="radio" name="vivienda_tipo" value="tres_dormitorios" /><span class="pill">3 dormitorios</span></label>
+                <label><input type="radio" name="vivienda_tipo" value="un_dormitorio" /><span class="pill">1 dorm.</span></label>
+                <label><input type="radio" name="vivienda_tipo" value="dos_dormitorios" checked /><span class="pill">2 dorm.</span></label>
+                <label><input type="radio" name="vivienda_tipo" value="tres_dormitorios" /><span class="pill">3 dorm.</span></label>
               </div>
               <div class="pills" role="radiogroup" aria-label="Tamaño del piso" id="viviendaTamanoWrap" style="margin-top:10px">
                 <label><input type="radio" name="vivienda_tamano" value="pequeno" /><span class="pill">Pequeño<small data-rango-vivienda="pequeno">60–80 m²</small></span></label>
