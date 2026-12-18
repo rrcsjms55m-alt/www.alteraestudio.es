@@ -3210,8 +3210,8 @@ if (typeof module !== "undefined" && module.exports) {
       fd.append("superficie_afectada", String(last.afectada)); fd.append("superficies_asumidas", last.supAsumidas || "");
       fd.append("calidad", last.calidad === "básica" ? "básica" : last.calidad); fd.append("antiguedad", ANTIGUEDAD_LABEL[last.antiguedad] + " (asumida interna, no preguntada)");
       fd.append("ubicacion", last.cp ? "Por código postal" : "Sin ubicación concreta (factor 1,00)"); fd.append("factor_ubicacion", String(last.factorUbicacion || 1)); fd.append("cp", last.cp || "");
-      fd.append("inicio", "No preguntado en VALORA corto");
-      fd.append("uso", "No preguntado en VALORA corto (asumido interno)");
+      fd.append("inicio", ""); // no preguntado en VALORA corto; vacío = sin declarar
+      fd.append("uso", ""); // no preguntado; IVA por defecto declarado en PDF
       fd.append("iva", Math.round((last.ivaRate||0.21)*100) + " %");
       fd.append("iva_detalle", ivaDetalle);
       fd.append("iva_motivo", last.ivaMotivo || "");
