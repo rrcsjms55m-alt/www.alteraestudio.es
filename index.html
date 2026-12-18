@@ -2091,7 +2091,7 @@ if (typeof module !== "undefined" && module.exports) {
   function detalleBanosTexto(config){
     return config.map(function(b, i){
       var t = b.cantidad + (b.cantidad===1 ? " baño" : " baños") + " · " + (BANO_TIPO_LABEL[b.tipo] || b.tipo)
-        + " · ≈ " + (b.tamanoM2 || 5) + " m²";
+        + " · aprox. " + (b.tamanoM2 || 5) + " m²";
       return t;
     }).join(" | ");
   }
@@ -2194,7 +2194,7 @@ if (typeof module !== "undefined" && module.exports) {
       var declInput=document.getElementById("m2Declarada");
       if(declaradaManual && declInput && parseFloat(declInput.value)>0){ m2Declarada=parseFloat(declInput.value); }
       else { m2Declarada=declaradaDesdeUtil(mInt); if(declInput && document.activeElement!==declInput) declInput.value=m2Declarada; }
-      supAsumidas = "Vivienda de referencia ≈ "+m2Declarada+" m² declarados; cálculo interno con ≈ "+mInt+" m² útiles"+(mTer?" + terraza ≈ "+mTer+" m² aparte":"")+". Valores automáticos según tipo y tamaño elegidos, a confirmar en visita.";
+      supAsumidas = "Vivienda de referencia aprox. "+m2Declarada+" m² declarados; cálculo interno con aprox. "+mInt+" m² útiles"+(mTer?" + terraza aprox. "+mTer+" m² aparte":"")+". Valores automáticos según tipo y tamaño elegidos, a confirmar en visita.";
       syncTerrazaUI();
       m2 = mInt + mTer;
       document.getElementById("m2").value = m2;
@@ -2558,14 +2558,14 @@ if (typeof module !== "undefined" && module.exports) {
       function kv(y, label, value){
         doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
         var lines = doc.splitTextToSize(String(value), 112);
-        var alto = Math.max(4.6, lines.length*4+1.8);
+        var alto = Math.max(5.6, lines.length*4.7+2.2);
         y = ensure(y, alto+1);
         doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
         doc.setTextColor(GREY[0],GREY[1],GREY[2]); doc.text(label, L, y);
         doc.setTextColor(INK[0],INK[1],INK[2]);
         doc.text(lines, 82, y);
         doc.setDrawColor(LINE[0],LINE[1],LINE[2]); doc.setLineWidth(0.2);
-        doc.line(L, y+(lines.length-1)*4+1.8, R, y+(lines.length-1)*4+1.8);
+        doc.line(L, y+(lines.length-1)*4.7+2.2, R, y+(lines.length-1)*4.7+2.2);
         return y + alto;
       }
       function bullets(y, items){
@@ -2575,7 +2575,7 @@ if (typeof module !== "undefined" && module.exports) {
           y = ensure(y, lines.length*4.6+2);
           doc.text("•", L, y);
           doc.text(lines, L+6, y);
-          y += lines.length*4+0.5;
+          y += lines.length*4.8+1.1;
         });
         return y;
       }
@@ -2597,7 +2597,7 @@ if (typeof module !== "undefined" && module.exports) {
       });
       doc.setDrawColor(INK[0],INK[1],INK[2]); doc.setLineWidth(0.5);
       doc.line(L, 32, R, 32);
-      y = 38;
+      y = 40;
       doc.setFont("times","bold"); doc.setFontSize(22); doc.setTextColor(INK[0],INK[1],INK[2]);
       doc.text("VALORA", L, y);
       doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(GREY[0],GREY[1],GREY[2]);
@@ -2619,8 +2619,8 @@ if (typeof module !== "undefined" && module.exports) {
       y = section(y+2, "TU REFORMA");
       y = kv(y, "Tipo de reforma", TIPO_LABEL[last.tipo]);
       if(last.tipo === "integral"){
-        y = kv(y, "Vivienda de referencia", (last.tamanoIntegralLabel || "—") + " · ≈ " + (last.m2Declarada != null ? last.m2Declarada : "—") + " m² declarados");
-        y = kv(y, "Terraza", (last.m2Terraza ? "Incluida en la estimación · ≈ " + last.m2Terraza + " m²" : "No incluida"));
+        y = kv(y, "Vivienda de referencia", (last.tamanoIntegralLabel || "—") + " · aprox. " + (last.m2Declarada != null ? last.m2Declarada : "—") + " m² declarados");
+        y = kv(y, "Terraza", (last.m2Terraza ? "Incluida en la estimación · aprox. " + last.m2Terraza + " m²" : "No incluida"));
         y = kv(y, "Dormitorios y baños", (last.dormitorios != null ? last.dormitorios : "—") + " dormitorios · " + last.banos + (last.banos===1?" baño":" baños") + " (referencia automática)");
         if(last.cocinaCfg) y = kv(y, "Cocina", "Nueva · " + COCINA_TAMANO_LABEL[last.cocinaCfg.tamano].toLowerCase() + " · muebles " + ACABADO_LABEL[last.cocinaCfg.acabado].toLowerCase() + " y encimera de " + ENCIMERA_LABEL[last.cocinaCfg.encimera].toLowerCase() + " según gama");
         if(last.detalleBanos) y = kv(y, "Baños", last.detalleBanos + " (referencia automática)");
@@ -2676,7 +2676,7 @@ if (typeof module !== "undefined" && module.exports) {
           doc.text(eur(vals[i]), cVal, y, {align:"right"});
           doc.setDrawColor(LINE[0],LINE[1],LINE[2]); doc.setLineWidth(0.2);
           doc.line(L, y+1.8, R, y+1.8);
-          y += 4;
+          y += 4.8;
         });
         doc.setDrawColor(INK[0],INK[1],INK[2]); doc.setLineWidth(0.5);
         doc.line(L, y-3.2, R, y-3.2);
@@ -2697,7 +2697,7 @@ if (typeof module !== "undefined" && module.exports) {
         alcanceNotas.unshift("Alcance asumido para estimar, a confirmar contigo en reunión y visita:");
         var note = doc.splitTextToSize(alcanceNotas.join(" "), W);
         doc.text(note, L, y);
-        y += note.length*3.6;
+        y += note.length*4.1;
       } else {
         y = section(y, "QUÉ INCLUYE, EN TU CALIDAD ELEGIDA");
         var descPartes = [];
@@ -2758,8 +2758,9 @@ if (typeof module !== "undefined" && module.exports) {
         + (last.cp ? "Ubicación considerada por el código postal indicado. " : "Calculado sin ubicación concreta; el importe final se confirma en visita según ubicación, acceso al portal y al piso, y transporte vertical o grúa si hiciera falta. ")
         + (last.alcance ? "Lo que nos has contado queda registrado para la reunión; solo entra en esta estimación lo configurado. " : "")
         + "Tras la visita técnica se confirmará o ajustará importe y plazo antes de firmar.";
-      var disc = doc.splitTextToSize(notaFinal, W-10);
-      var discH = disc.length*4.3+6;
+      doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
+      var disc = doc.splitTextToSize(notaFinal, W-14);
+      var discH = disc.length*4.6+7;
       y = ensure(y, discH+12);
       doc.setDrawColor(TERRA[0],TERRA[1],TERRA[2]); doc.setLineWidth(0.5);
       doc.rect(L, y, W, discH);
