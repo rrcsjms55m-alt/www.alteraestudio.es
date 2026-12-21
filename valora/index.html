@@ -778,7 +778,7 @@ body.valora-flow .r2-gama.r2-on{border-color:#ac5230;box-shadow:0 0 0 2px #ac523
 .cocina-grid label{font-weight:700;font-size:.9rem;color:var(--dark-ink)}
 .cocina-grid input[type=number],.cocina-grid select{width:100%;margin-top:6px;background:var(--dark-2);border:1px solid var(--dark-line);border-radius:10px;color:var(--dark-ink);font:inherit;padding:.65rem .8rem}
 .cocina-grid input[type=range]{width:100%;accent-color:#E9A87C;margin-top:10px}
-.cocina-plan{height:190px;border:2px solid #E9A87C;border-radius:12px;position:relative;overflow:hidden;background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 29px,transparent 30px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 29px,transparent 30px);margin-top:14px}
+.cocina-plan{border:1px solid #d8c6ab;border-radius:12px;overflow:hidden;background:#fffaf2;margin-top:14px;padding:6px}
 .cocina-mueble{position:absolute;background:#ac5230;color:#fff;padding:8px;font-size:11px;font-weight:800;line-height:1.35}
 .cocina-top{top:0;left:0;right:28%;min-height:48px}.cocina-side{top:0;right:0;width:58px;height:68%}.cocina-bottom{left:0;right:0;bottom:0;min-height:42px}.cocina-isla{left:34%;right:22%;bottom:48px;min-height:42px;border-radius:8px}.cocina-pen{right:0;bottom:0;width:42%;min-height:48px}
 .cocina-seq{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.cocina-seq span{background:#3a2d22;color:#f3ead9;padding:6px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
@@ -1240,7 +1240,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');
                   <div><label for="cocinaLargo">Largo principal (m)</label><input id="cocinaLargo" type="number" min="1.8" max="8" step="0.1" value="3.6" /><input id="cocinaLargoRango" type="range" min="1.8" max="8" step="0.1" value="3.6" aria-label="Largo principal" /></div>
                   <div><label for="cocinaAncho">Ancho / otro lado (m)</label><input id="cocinaAncho" type="number" min="1.2" max="6" step="0.1" value="3" /><input id="cocinaAnchoRango" type="range" min="1.2" max="6" step="0.1" value="3" aria-label="Ancho u otro lado" /></div>
                 </div>
-                <div class="cocina-plan" aria-label="Plano referencial de la cocina"><div class="cocina-mueble cocina-top" id="cocinaMuebleTop">Guardar · Lavar · Preparar 0,90 · Cocinar</div><div class="cocina-mueble cocina-side" id="cocinaMuebleSide">Servir</div><div class="cocina-mueble cocina-bottom" id="cocinaMuebleBottom" hidden>Frente opuesto</div><div class="cocina-mueble cocina-isla" id="cocinaMuebleIsla" hidden>Isla · Servir</div><div class="cocina-mueble cocina-pen" id="cocinaMueblePen" hidden>Península · Servir</div></div>
+                <div class="cocina-plan" id="cocinaPlan" aria-label="Plano referencial de la cocina"></div>
                 <div class="cocina-seq"><span>1 Recibir</span><span>2 Guardar</span><span>3 Lavar</span><span>4 Preparar</span><span>5 Cocinar</span><span>6 Servir</span></div>
                 <div class="cocina-grid">
                   <div><label for="cocinaOrigen">Origen del mueble</label><select id="cocinaOrigen"><option>Selección Altera por gama</option><option>Económica gran superficie — IKEA · Leroy Merlin · Bauhaus · Obramat</option></select></div>
@@ -3767,6 +3767,98 @@ if (typeof module !== "undefined" && module.exports) {
  var largoR=document.getElementById('cocinaLargoRango'),anchoR=document.getElementById('cocinaAnchoRango');
  var origen=document.getElementById('cocinaOrigen'),electro=document.getElementById('cocinaElectro'),abrir=document.getElementById('cocinaAbrir');
  function num(el,def){var v=parseFloat(String(el&&el.value||'').replace(',','.'));return isFinite(v)?v:def;}
+// Plano profesional VALORA cocina — SVG arquitectónico (21/12/2026)
+// Sustituye los bloques de color por un plano: muros, módulos 0,60, fregadero,
+// placa, frigo con barrido, preparación 0,90, cotas, entrada y persona a escala.
+function dibujarPlanoCocina(forma, L, A) {
+  var D = 0.60; // fondo mueble
+  var pad = 0.62; // margen para cotas (m)
+  var W = L + pad * 2, H = A + pad * 2;
+  var ink = '#38312a', taupe = '#8a7d6d', terra = '#ac5230', paper = '#fffaf2';
+  var cab = '#f1e6d4', cabEdge = '#b39a7a', counter = '#e3d2b8', steel = '#9aa0a3';
+  function f(n){ return Math.round(n*1000)/1000; }
+  function rect(x,y,w,h,fill,stroke,sw,rx){ return '<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" fill="'+fill+'" stroke="'+(stroke||'none')+'" stroke-width="'+(sw||0)+'"'+(rx?' rx="'+rx+'"':'')+'/>'; }
+  function line(x1,y1,x2,y2,stroke,sw,dash){ return '<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" stroke="'+stroke+'" stroke-width="'+sw+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'; }
+  function txt(x,y,s,size,fill,anchor,weight,ls){ return '<text x="'+f(x)+'" y="'+f(y)+'" font-family="Arial,Helvetica,sans-serif" font-size="'+size+'" fill="'+(fill||ink)+'" text-anchor="'+(anchor||'middle')+'" font-weight="'+(weight||400)+'"'+(ls?' letter-spacing="'+ls+'"':'')+'>'+s+'</text>'; }
+  var s = '';
+  // papel + suelo (rejilla fina 0,60)
+  s += rect(0,0,W,H,paper,'none',0,0.06);
+  s += '<defs><pattern id="suelo" width="0.6" height="0.6" patternUnits="userSpaceOnUse" x="'+pad+'" y="'+pad+'"><path d="M0.6 0H0V0.6" fill="none" stroke="#e7dbc6" stroke-width="0.012"/></pattern></defs>';
+  s += rect(pad,pad,L,A,'url(#suelo)','none',0);
+  // muros: doble línea
+  s += rect(pad,pad,L,A,'none',ink,0.045);
+  s += rect(pad+0.07,pad+0.07,L-0.14,A-0.14,'none',taupe,0.014);
+
+  function modulosH(x,y,w){ var o=''; for(var i=0.6;i<w-0.05;i+=0.6) o+=line(x+i,y,x+i,y+D,cabEdge,0.014); return o; }
+  function modulosV(x,y,h){ var o=''; for(var i=0.6;i<h-0.05;i+=0.6) o+=line(x,y+i,x+D,y+i,cabEdge,0.014); return o; }
+  function runH(x,y,w){ return rect(x,y,w,D,cab,cabEdge,0.02)+rect(x,y+D-0.07,w,0.07,counter,'none',0)+modulosH(x,y,w); }
+  function runV(x,y,h){ return rect(x,y,D,h,cab,cabEdge,0.02)+modulosV(x,y,h); }
+
+  var x0=pad, y0=pad;
+  // Núcleo en frente principal: frigo .70 · apoyo · fregadero .80 · preparar .90 · placa .60
+  var frigoW=0.70, sinkW=0.80, prepW=0.90, hobW=0.60;
+  var core = frigoW+sinkW+prepW+hobW;
+  var extra = Math.max(0, L-core);
+  var apoyo = Math.min(0.60, extra*0.5);
+  var resto = extra-apoyo;
+  var fx=x0, sx=fx+frigoW+apoyo, px=sx+sinkW, hx=px+prepW;
+
+  // Frentes según forma (debajo del núcleo para que éste se lea encima)
+  if(forma==='En L'||forma==='En U') s += runV(x0+L-D, y0, Math.min(A, Math.max(1.2,A*0.72)));
+  if(forma==='En U') s += runV(x0, y0, Math.min(A, Math.max(1.2,A*0.72)));
+  if(forma==='Paralela') s += runH(x0, y0+A-D, L*0.82);
+  if(forma==='Península'){ var penL=Math.min(A-0.9,1.8); s += rect(x0+L-0.9,y0,0.9,penL,cab,cabEdge,0.02)+rect(x0+L-0.9,y0,0.07,penL,counter,'none',0); for(var i=0.6;i<penL-0.05;i+=0.6) s+=line(x0+L-0.9,y0+i,x0+L,y0+i,cabEdge,0.014); }
+  if(forma==='Con isla'){ var iw=Math.min(L*0.55,2.4), ix=x0+(L-iw)/2, iy=y0+D+0.95; s += rect(ix,iy,iw,0.9,cab,cabEdge,0.02)+rect(ix,iy,iw,0.07,counter,'none',0); for(var j=0.6;j<iw-0.05;j+=0.6) s+=line(ix+j,iy,ix+j,iy+0.9,cabEdge,0.014); s+=txt(ix+iw/2,iy+0.55,'ISLA · SERVIR',0.13,taupe,'middle',700,0.04); }
+
+  // Frente principal
+  s += runH(x0,y0,L);
+  // Preparación destacada (velo terracota suave, no bloque)
+  s += rect(px,y0+0.03,prepW,D-0.06,'rgba(172,82,48,.16)',terra,0.016);
+  s += txt(px+prepW/2,y0+0.30,'PREPARAR',0.125,terra,'middle',700,0.03);
+  s += txt(px+prepW/2,y0+0.48,'0,90 libres',0.115,terra,'middle',400);
+  // Frigo + barrido puerta
+  s += rect(fx+0.03,y0+0.03,frigoW-0.06,D-0.06,'#e9e4da',steel,0.02);
+  s += line(fx+frigoW-0.03,y0+0.03,fx+frigoW-0.03,y0+D-0.03,steel,0.014);
+  s += '<path d="M'+f(fx+0.03)+' '+f(y0+D-0.03)+' A'+f(frigoW-0.06)+' '+f(frigoW-0.06)+' 0 0 0 '+f(fx+frigoW-0.03)+' '+f(y0+D+frigoW-0.09)+'" fill="none" stroke="'+steel+'" stroke-width="0.014" stroke-dasharray="0.05 0.04"/>';
+  s += txt(fx+frigoW/2,y0+0.36,'FRIGO',0.12,taupe,'middle',700,0.03);
+  // Fregadero + grifo
+  s += rect(sx+0.08,y0+0.10,sinkW-0.16,D-0.20,'#dfe5e6',steel,0.02,0.05);
+  s += rect(sx+0.16,y0+0.17,sinkW-0.32,D-0.34,'none',steel,0.012,0.04);
+  s += '<circle cx="'+f(sx+sinkW/2)+'" cy="'+f(y0+0.09)+'" r="0.045" fill="none" stroke="'+steel+'" stroke-width="0.018"/>';
+  s += txt(sx+sinkW/2,y0+D+0.20,'Lavar',0.12,taupe,'middle',400);
+  // Placa 4 fuegos
+  s += rect(hx+0.04,y0+0.06,hobW-0.08,D-0.12,'#2e2a26','none',0,0.03);
+  [[0.17,0.19,0.105],[0.43,0.19,0.08],[0.17,0.42,0.08],[0.43,0.42,0.105]].forEach(function(c){
+    s += '<circle cx="'+f(hx+c[0])+'" cy="'+f(y0+c[1])+'" r="'+c[2]+'" fill="none" stroke="#cbbfa9" stroke-width="0.016"/>';
+  });
+  s += txt(hx+hobW/2,y0+D+0.20,'Cocinar',0.12,taupe,'middle',400);
+  s += txt(fx+frigoW/2,y0+D+0.20,'Guardar',0.12,taupe,'middle',400);
+  if(resto>0.45) s += txt(hx+hobW+resto/2,y0+0.36,'DESPENSA',0.11,taupe,'middle',700,0.03);
+  if(forma==='En L'||forma==='En U') s += '<text transform="rotate(90 '+f(x0+L-D/2)+' '+f(y0+Math.min(A,A*0.72)/2)+')" x="'+f(x0+L-D/2)+'" y="'+f(y0+Math.min(A,A*0.72)/2)+'" font-family="Arial" font-size="0.12" fill="'+taupe+'" text-anchor="middle" font-weight="700" letter-spacing="0.03">SERVIR</text>';
+  if(forma==='Paralela') s += txt(x0+L*0.41,y0+A-D+0.36,'FRENTE OPUESTO · SERVIR',0.115,taupe,'middle',700,0.03);
+  if(forma==='Península') s += txt(x0+L-0.45,y0+Math.min(A-0.9,1.8)-0.18,'SERVIR',0.12,taupe,'middle',700,0.03);
+
+  // Recorrido punteado fino con números
+  var pts=[[fx+frigoW/2,y0+D+0.42],[sx+sinkW/2,y0+D+0.42],[px+prepW/2,y0+D+0.42],[hx+hobW/2,y0+D+0.42]];
+  var d='M'+pts.map(function(p){return f(p[0])+' '+f(p[1]);}).join(' L');
+  s += '<path d="'+d+'" fill="none" stroke="'+terra+'" stroke-width="0.018" stroke-dasharray="0.07 0.055" opacity="0.75"/>';
+  pts.forEach(function(p,i){ s+='<circle cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="0.11" fill="'+paper+'" stroke="'+terra+'" stroke-width="0.018"/>'+txt(p[0],p[1]+0.045,String(i+2),0.13,terra,'middle',700); });
+  // Persona a escala frente a preparar
+  var py=y0+D+0.78;
+  if(py < y0+A-0.25){ s+='<ellipse cx="'+f(px+prepW/2)+'" cy="'+f(py+0.05)+'" rx="0.22" ry="0.14" fill="rgba(138,125,109,.16)" stroke="'+taupe+'" stroke-width="0.016"/><circle cx="'+f(px+prepW/2)+'" cy="'+f(py-0.02)+'" r="0.085" fill="#fffaf2" stroke="'+taupe+'" stroke-width="0.016"/>'; }
+  // Entrada
+  s += line(x0+L-0.85,y0+A,x0+L-0.15,y0+A,paper,0.09);
+  s += '<path d="M'+f(x0+L-0.5)+' '+f(y0+A+0.34)+' L'+f(x0+L-0.5)+' '+f(y0+A-0.12)+' M'+f(x0+L-0.62)+' '+f(y0+A+0.02)+' L'+f(x0+L-0.5)+' '+f(y0+A-0.14)+' L'+f(x0+L-0.38)+' '+f(y0+A+0.02)+'" fill="none" stroke="'+taupe+'" stroke-width="0.02"/>';
+  s += txt(x0+L-0.5,y0+A+0.52,'1 · ENTRADA',0.105,taupe,'middle',700,0.05);
+  // Cotas
+  function cotaH(x,y,w,label){ return line(x,y,x+w,y,taupe,0.014)+line(x,y-0.07,x,y+0.07,taupe,0.014)+line(x+w,y-0.07,x+w,y+0.07,taupe,0.014)+rect(x+w/2-0.34,y-0.11,0.68,0.22,paper,'none',0)+txt(x+w/2,y+0.05,label,0.15,ink,'middle',700); }
+  function cotaV(x,y,h,label){ return line(x,y,x,y+h,taupe,0.014)+line(x-0.07,y,x+0.07,y,taupe,0.014)+line(x-0.07,y+h,x+0.07,y+h,taupe,0.014)+'<text transform="rotate(-90 '+f(x)+' '+f(y+h/2)+')" x="'+f(x)+'" y="'+f(y+h/2)+'" font-family="Arial" font-size="0.15" fill="'+ink+'" text-anchor="middle" font-weight="700">'+label+'</text>'; }
+  s += cotaH(x0, pad-0.28, L, L.toFixed(2).replace('.',',')+' m');
+  s += cotaV(pad-0.28, y0, A, A.toFixed(2).replace('.',',')+' m');
+  s += txt(0.08,H-0.10,'Plano referencial · se confirma en la medición',0.105,taupe,'start',400);
+  return '<svg viewBox="0 0 '+f(W)+' '+f(H)+'" role="img" aria-label="Plano referencial de tu cocina '+forma+'" style="display:block;width:100%;height:auto">'+s+'</svg>';
+}
+
  function syncCocina(){
   if(!largo||!ancho)return;
   var forma=(document.querySelector('input[name="cocina_forma"]:checked')||{}).value||'En L';
@@ -3775,10 +3867,7 @@ if (typeof module !== "undefined" && module.exports) {
   var area=L*A;
   document.getElementById('cocinaSuperficie').textContent=area.toFixed(1).replace('.',',')+' m² · '+forma+' · '+L.toFixed(1).replace('.',',')+' × '+A.toFixed(1).replace('.',',')+' m';
   setRadio('cocina_tamano',area<=7.5?'pequena':area<=12.5?'mediana':'grande');
-  var side=document.getElementById('cocinaMuebleSide'),bottom=document.getElementById('cocinaMuebleBottom'),isla=document.getElementById('cocinaMuebleIsla'),pen=document.getElementById('cocinaMueblePen'),top=document.getElementById('cocinaMuebleTop');
-  side.hidden=!(forma==='En L'||forma==='En U'); bottom.hidden=!(forma==='En U'||forma==='Paralela'); isla.hidden=forma!=='Con isla'; pen.hidden=forma!=='Península';
-  top.style.right=(forma==='Lineal'||forma==='Paralela')?'0':forma==='Con isla'?'12%':'28%';
-  bottom.textContent=forma==='Paralela'?'Frente opuesto':'Servir';
+  var plan=document.getElementById('cocinaPlan'); if(plan) plan.innerHTML=dibujarPlanoCocina(forma,L,A);
   var aviso='',minimo=0;
   if(forma==='Paralela') minimo=2.1; else if(forma==='En U') minimo=2.1; else if(forma==='Península') minimo=2.1; else if(forma==='Con isla') minimo=3.3;
   if(minimo&&A<minimo){aviso='Con '+A.toFixed(1).replace('.',',')+' m de ancho no cabe una cocina '+forma.toLowerCase()+' cómoda: hacen falta al menos '+minimo.toFixed(1).replace('.',',')+' m (mueble 0,60 + paso mínimo 0,90 + mueble/isla). Ajusta el ancho o elige otra forma.'; ancho.setCustomValidity(aviso);}
