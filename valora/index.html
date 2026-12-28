@@ -1355,7 +1355,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');
             <label class="check"><input type="checkbox" id="privRequired" name="privacidad" required /><span>Acepto el tratamiento de mis datos para gestionar y contestar mi solicitud de presupuesto.</span></label>
           </div>
           <div style="margin-top:1rem">
-            <button class="btn btn-gold" type="submit">Recibir mi presupuesto</button>
+            <button class="btn btn-gold" type="submit">Recibir mi presupuesto por correo</button>
+            <p class="fineprint" style="margin-top:.55rem;text-align:center">Te enviamos tu estimación inicial en PDF a tu correo, sin compromiso. Te contestamos en menos de 24&nbsp;h laborables.</p>
           </div>
           <p class="fineprint" id="privacidad" style="margin-top:.7rem">Responsable: Altera Estudio · <a href="mailto:info@alteraestudio.es" style="color:#E9A87C">info@alteraestudio.es</a></p>
           <div class="lead-ok" id="leadOk" role="status"></div>
@@ -1373,7 +1374,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');
 </div>
 
 
-<div class="toast" id="sendToast" role="status" aria-live="polite">✓ Hemos recibido tu solicitud.<small>Te enviaremos tu presupuesto por email en breve. Te responderemos desde Altera Estudio.</small></div>
+<div class="toast" id="sendToast" role="status" aria-live="polite">✓ Hemos recibido tu solicitud.<small>Te enviamos tu estimación inicial en PDF a tu correo. Te contestamos en menos de 24 h laborables.</small></div>
 
 <script>
 (function(){
@@ -3485,7 +3486,7 @@ if (typeof module !== "undefined" && module.exports) {
     var pdfBlob = null;
     try { pdfBlob = generatePDF(nombre, email, telefono, comerciales); } catch(err){ pdfBlob = null; }
     function mostrarErrorEnvio(){
-      if(btn){ btn.disabled = false; btn.textContent = "Recibir mi presupuesto"; }
+      if(btn){ btn.disabled = false; btn.textContent = "Recibir mi presupuesto por correo"; }
       ok.textContent = "No hemos podido confirmar el envío automático de tu solicitud. Para que tu solicitud nos llegue seguro, llámanos al 614 718 804 o escríbenos por WhatsApp; tus datos siguen escritos en el formulario.";
       ok.classList.add("err");
       ok.classList.add("show");
@@ -3680,8 +3681,8 @@ if (typeof module !== "undefined" && module.exports) {
       return new Promise(function(resolve){ window.setTimeout(resolve, 1500); }).then(intentarWorker);
     }).then(function(result){
       if(result.ok){
-        if(btn){ btn.disabled = false; btn.textContent = "Recibir mi presupuesto"; }
-        ok.textContent = "✓ Solicitud enviada. Recibirás tu presupuesto por email en breve.";
+        if(btn){ btn.disabled = false; btn.textContent = "Recibir mi presupuesto por correo"; }
+        ok.textContent = "✓ Solicitud enviada. Recibirás tu estimación inicial en PDF en tu correo. Te contestamos en menos de 24 h laborables.";
         ok.classList.remove("err");
         ok.classList.add("show");
         showToast();
