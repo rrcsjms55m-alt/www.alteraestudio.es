@@ -1294,6 +1294,22 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');
               <p class="hint">Cuéntanos qué ambientes entran. La estimación parte de la reforma integral y se ajusta contigo en reunión y visita.</p>
             </fieldset>
 
+            <fieldset class="field" id="field-uso-iva">
+              <legend>¿Para qué es la vivienda?</legend>
+              <div class="pills" role="radiogroup" aria-label="Uso de la vivienda">
+                <label><input type="radio" name="uso" value="vivir" checked /><span class="pill">Para vivir</span></label>
+                <label><input type="radio" name="uso" value="alquiler-habitual" /><span class="pill">Alquiler habitual</span></label>
+                <label><input type="radio" name="uso" value="alquiler-temporada" /><span class="pill">Temporada / turismo</span></label>
+                <label><input type="radio" name="uso" value="vender" /><span class="pill">Para vender</span></label>
+              </div>
+              <div class="pills" role="radiogroup" aria-label="Antigüedad de la vivienda" style="margin-top:10px">
+                <label><input type="radio" name="antiguedad" value="1980-1999" checked /><span class="pill">Vivienda de 2 años o más</span></label>
+                <label><input type="radio" name="antiguedad" value="menos-2" /><span class="pill">Menos de 2 años</span></label>
+              </div>
+              <p class="hint">Lo preguntamos solo por el IVA: vivienda propia o alquiler habitual puede ir al 10 %; temporada o venta, al 21 %. En cocina el IVA es el 21 % por el peso de los materiales.</p>
+              <p class="hint" id="ivaLine"></p>
+            </fieldset>
+
             <!-- Valores internos asumidos VALORA corto: no se preguntan; se declaran en el PDF. -->
             <div hidden aria-hidden="true">
               <input type="checkbox" id="terrazaActiva" />
@@ -1302,7 +1318,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');
               <select id="banos"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select>
               <select id="dormitorios"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
               <details id="field-ambientes"><div id="listaAmbientesEstandar"></div><p id="sumaAmbientes"></p></details>
-              <p id="resumenAmbientes"></p><p id="descCalidad"></p><p id="ivaLine"></p>
+              <p id="resumenAmbientes"></p><p id="descCalidad"></p>
               <input type="radio" name="acceso" value="con-ascensor" checked />
               <details id="field-instalaciones">
                 <input type="radio" name="calefaccion" value="mantener" checked />
@@ -1316,8 +1332,6 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');
               <input type="radio" name="cocina_encimera" value="laminada" /><input type="radio" name="cocina_encimera" value="cuarzo" /><input type="radio" name="cocina_encimera" value="granito" checked /><input type="radio" name="cocina_encimera" value="porcelanica" />
               <textarea id="cocinaPersonalizada"></textarea>
               <input type="radio" name="inicio" value="2-3-meses" checked />
-              <input type="radio" name="uso" value="vivir" checked />
-              <input type="radio" name="antiguedad" value="1980-1999" checked />
               <input type="radio" name="zona" value="norte" checked />
               <div id="field-m2-declarada"></div><div id="field-m2-vivienda"></div><div id="field-m2-interior"></div><div id="field-m2-terraza"></div>
               <div id="field-banos"></div><div id="field-dormitorios"></div><div id="field-acceso"></div>
@@ -1410,9 +1424,18 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');
   };
   
 function ivaInfo(tipo, uso, antiguedad){
-    // VALORA corto 18/12/2026: IVA interno por defecto, sin preguntar uso/antigüedad.
-    if(tipo==="integral") return { rate:0.10, motivo:"10 % asumido por defecto en reforma integral; se confirma en reunión según uso, antigüedad y coste de materiales." };
-    return { rate:0.21, motivo:"21 % asumido por defecto fuera de reforma integral; se confirma en reunión." };
+    // Regla 14/12/2026 + RDL 29/2026 (efectos 01/12/2026): 10 % en integral
+    // y baño si vivienda propia o alquiler habitual y finca de 2 años o más,
+    // sujeto a pago por banco y materiales aportados <= 40 % de la base
+    // (se confirma en reunión). Cocina y mixto 21 % por peso de materiales.
+    // Vender, temporada/turismo o menos de 2 años: 21 %.
+    if(tipo==="cocina" || tipo==="cocina-banos")
+      return { rate:0.21, motivo:"21 % en cocina: los materiales aportados superan el 40 % de la base, así que no cabe el tipo reducido del 10 %." };
+    if(uso==="vender" || uso==="alquiler-temporada")
+      return { rate:0.21, motivo:"21 % porque la vivienda no es para uso propio ni alquiler habitual: el tipo reducido del 10 % no se aplica a venta ni a alquiler de temporada o turístico." };
+    if(antiguedad==="menos-2")
+      return { rate:0.21, motivo:"21 % porque la vivienda tiene menos de 2 años: el tipo reducido del 10 % exige que la construcción o rehabilitación haya terminado al menos 2 años antes de la obra." };
+    return { rate:0.10, motivo:"10 % por vivienda propia o destinada a alquiler habitual, de 2 años o más; sujeto a pago por banco y a que los materiales aportados no superen el 40 % de la base, que se confirma en reunión." };
   }
   
 var VIVIENDA_LABEL = { estudio:"Estudio abierto", un_dormitorio:"1 dormitorio", dos_dormitorios:"2 dormitorios", tres_dormitorios:"3 dormitorios", personalizado:"Personalizado" };
@@ -1629,7 +1652,7 @@ var last = null;
     syncDescCalidad();
     var tipoEl=document.querySelector('input[name="tipo"]:checked');
     var ivaLine=document.getElementById("ivaLine");
-    if(ivaLine&&tipoEl) ivaLine.textContent="IVA: "+Math.round(ivaInfo(tipoEl.value).rate*100)+" %.";
+    if(ivaLine&&tipoEl){var uEl=document.querySelector('input[name="uso"]:checked');var aEl=document.querySelector('input[name="antiguedad"]:checked');var iv=ivaInfo(tipoEl.value,uEl?uEl.value:"vivir",aEl?aEl.value:"1980-1999");ivaLine.textContent="IVA aplicado en tu estimación: "+Math.round(iv.rate*100)+" %.";}
     var ra=document.getElementById("resumenAmbientes");
     if(ra&&tipoEl&&tipoEl.value==="integral"&&ambientesState.length){
       var inc=ambientesState.filter(function(r){return r.included;});
