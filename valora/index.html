@@ -1306,7 +1306,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a[href]');
                 <label><input type="radio" name="antiguedad" value="1980-1999" checked /><span class="pill">Vivienda de 2 años o más</span></label>
                 <label><input type="radio" name="antiguedad" value="menos-2" /><span class="pill">Menos de 2 años</span></label>
               </div>
-              <p class="hint">Lo preguntamos solo por el IVA: vivienda propia o alquiler habitual puede ir al 10 %; temporada o venta, al 21 %. En cocina el IVA es el 21 % por el peso de los materiales.</p>
+              <p class="hint">Lo preguntamos solo por el IVA: vivienda propia o alquiler habitual puede ir al 10 % si los materiales aportados no superan el 40 % de la base; si estamos cerca, te proponemos cómo bajarlo, por ejemplo comprando algún material directamente a tu nombre. Temporada o venta va al 21 %.</p>
               <p class="hint" id="ivaLine"></p>
             </fieldset>
 
@@ -1652,7 +1652,7 @@ var last = null;
     syncDescCalidad();
     var tipoEl=document.querySelector('input[name="tipo"]:checked');
     var ivaLine=document.getElementById("ivaLine");
-    if(ivaLine&&tipoEl){var uEl=document.querySelector('input[name="uso"]:checked');var aEl=document.querySelector('input[name="antiguedad"]:checked');var iv=ivaInfo(tipoEl.value,uEl?uEl.value:"vivir",aEl?aEl.value:"1980-1999");ivaLine.textContent="IVA aplicado en tu estimación: "+Math.round(iv.rate*100)+" %.";}
+    if(ivaLine&&tipoEl){var uEl=document.querySelector('input[name="uso"]:checked');var aEl=document.querySelector('input[name="antiguedad"]:checked');var iv=ivaInfo(tipoEl.value,uEl?uEl.value:"vivir",aEl?aEl.value:"1980-1999");ivaLine.textContent=(uEl&&(uEl.value==="vender"||uEl.value==="alquiler-temporada"))||(aEl&&aEl.value==="menos-2")?"IVA aplicado en tu estimación: 21 %.":"IVA: 10 % o 21 % según el peso de los materiales de tu reforma; lo calculamos y te lo declaramos en tu estimación, con propuesta para bajarlo si estamos cerca.";}
     var ra=document.getElementById("resumenAmbientes");
     if(ra&&tipoEl&&tipoEl.value==="integral"&&ambientesState.length){
       var inc=ambientesState.filter(function(r){return r.included;});
